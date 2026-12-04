@@ -1,0 +1,40 @@
+{
+  "hosting": {
+    "public": ".",
+    "cleanUrls": true,
+    "headers": [
+      {
+        "source": "**/*.html",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      }
+    ],
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "firestore.rules",
+      "server.js",
+      "google-apps-script/**",
+      ".*",
+      "**/node_modules/**"
+    ]
+  },
+  "firestore": {
+    "database": "(default)",
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Another Tales Store",
+        "supportEmail": "aocymsmoitrn@gmail.com",
+        "authorizedRedirectUris": [
+          "https://crimson-tales-5e600.firebaseapp.com/__/auth/handler",
+          "http://localhost:8765"
+        ]
+      }
+    }
+  }
+}

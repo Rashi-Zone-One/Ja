@@ -1,0 +1,397 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid} (matches Firebase Auth UID)
+    // Fields:
+    //   - uid: string (required, immutable, must equal request.auth.uid)
+    //   - email: string (required, max 254 chars)
+    //   - displayName: string (required, 1..100 chars)
+    //   - photoURL: string (optional, max 2048 chars)
+    //   - role: string (required, 'customer' or 'admin'; immutable for non-admins, must be 'customer' on self-create)
+    //   - createdAt: timestamp (optional, immutable on update)
+    //   - lastLogin: timestamp (optional)
+    //
+    // Collection: products
+    // Document ID: {productId}
+    // Fields:
+    //   - id: string (optional, 1..100 chars)
+    //   - title: string (required, 1..200 chars)
+    //   - collection: string (optional, 1..100 chars)
+    //   - collectionLabel: string (optional, 1..100 chars)
+    //   - category: string (optional, 1..100 chars)
+    //   - price: number (required, >= 0)
+    //   - stock: number (optional, >= 0)
+    //   - variants: list (optional, max 50 items)
+    //   - badge: string (optional, 0..50 chars)
+    //   - badgeType: string (optional, 0..30 chars)
+    //   - excerpt: string (optional, 0..500 chars)
+    //   - description: string (optional, 0..4000 chars)
+    //   - svgType: string (optional, 0..50 chars)
+    //   - image: string (optional, 0..2048 chars)
+    //   - imageUrl: string (optional, 0..2048 chars)
+    //   - newestRank: number (optional, >= 0)
+    //   - status: string (optional, 0..60 chars)
+    //   - statusNote: string (optional, 0..300 chars)
+    //   - externalUrl: string (optional, 0..2048 chars)
+    //   - externalLabel: string (optional, 0..100 chars)
+    //   - creatorName: string (optional, 0..120 chars)
+    //   - gallery: list (optional, max 10 items)
+    //   - createdAt: timestamp (optional, immutable on update)
+    //   - updatedAt: timestamp (optional)
+    //
+    // Collection: orders
+    // Document ID: {orderId} (auto-generated)
+    // Fields:
+    //   - userId: string (required, immutable, must equal request.auth.uid on create, 1..128 chars)
+    //   - status: string (required, must be 'รอดำเนินการ' on create, 1..50 chars)
+    //   - total: number (required, >= 0)
+    //   - subtotal: number (optional, >= 0)
+    //   - shipping: number (optional, >= 0)
+    //   - discount: number (optional, >= 0)
+    //   - couponCode: string (optional, 0..50 chars)
+    //   - orderId: string (optional, 1..50 chars)
+    //   - action: string (optional, 1..50 chars)
+    //   - customerName: string (optional, 1..120 chars)
+    //   - phone: string (optional, 1..30 chars)
+    //   - email: string (optional, 0..254 chars)
+    //   - address: string (optional, 1..1000 chars)
+    //   - deliveryMethod: string (optional, 0..50 chars)
+    //   - paymentMethod: string (optional, 1..50 chars)
+    //   - items: list (optional, max 100 items)
+    //   - slipStatus: string (optional, 0..60 chars)
+    //   - slipFileName: string (optional, 0..200 chars)
+    //   - trackingCode: string (optional, 0..120 chars)
+    //   - deliveryNote: string (optional, 0..1000 chars)
+    //   - emailNotifiedAt: string (optional, 0..64 chars)
+    //   - shippedAt: string (optional, 0..64 chars)
+    //   - updatedAt: timestamp (optional)
+    //   - createdAt: timestamp (optional, immutable on update)
+    //
+    // Collection: auditLogs
+    // Document ID: {logId} (auto-generated)
+    // Fields:
+    //   - event: string (required, 1..100 chars)
+    //   - detail: string (required, 0..1000 chars)
+    //   - status: string (required, 1..50 chars)
+    //   - timestamp: string (required, 1..64 chars)
+    //   - actorUid: string (optional, 0..128 chars)
+    //   - actorEmail: string (optional, 0..254 chars)
+    //   - actorName: string (optional, 0..120 chars)
+    //   - section: string (optional, 0..80 chars)
+    //   - targetName: string (optional, 0..200 chars)
+    //   - timeSlot: string (optional, 0..50 chars)
+    //   - beforeSummary: string (optional, 0..600 chars)
+    //   - afterSummary: string (optional, 0..600 chars)
+    //
+    // Collection: settings
+    // Document ID: {docId} (e.g., 'site')
+    // Fields:
+    //   - map of Site CMS configuration (max 50 keys)
+    //   - title, subtitle, announcement, bannerImage, bannerUrl, heroTitle,
+    //     heroSubtitle, heroImage, footerText: optional strings (bounded lengths)
+    //   - socialLinks: optional map (max 20 keys)
+    //   - updatedAt: optional timestamp
+    //
+    // Collection: reviews
+    // Document ID: {reviewId} (auto-generated)
+    // Fields:
+    //   - userId: string (required, must equal request.auth.uid on create)
+    //   - rating: number (required, 1..5)
+    //   - comment: string (required, 1..1000 chars)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthenticated() {
+      return isSignedIn();
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == '9AeVW1LHFhhfDOGtoWjLyZcTIw92' ||
+        request.auth.token.admin == true ||
+        (request.auth.token.email == 'aocymsmoitrn@gmail.com' && request.auth.token.email_verified == true) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNonNegativeNumber(field) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is number && request.resource.data[field] >= 0);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields(['uid', 'email', 'displayName', 'photoURL', 'role', 'createdAt', 'lastLogin']) &&
+        hasRequiredFields(['uid', 'email', 'displayName', 'role']) &&
+        validStringLength('uid', 1, 128) &&
+        validStringLength('email', 0, 254) &&
+        validStringLength('displayName', 1, 100) &&
+        isValidOptionalString('photoURL', 0, 2048) &&
+        data.role in ['customer', 'admin'] &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('lastLogin' in data) || data.lastLogin is timestamp);
+    }
+
+    function isValidProduct(data) {
+      return hasOnlyAllowedFields([
+          'id', 'title', 'collection', 'collectionLabel', 'category',
+          'price', 'stock', 'variants', 'badge', 'badgeType', 'excerpt',
+          'description', 'svgType', 'image', 'imageUrl', 'newestRank',
+          'status', 'statusNote', 'externalUrl', 'externalLabel',
+          'creatorName', 'gallery', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['title', 'price']) &&
+        isValidOptionalString('id', 1, 100) &&
+        validStringLength('title', 1, 200) &&
+        isValidOptionalString('collection', 1, 100) &&
+        isValidOptionalString('collectionLabel', 1, 100) &&
+        isValidOptionalString('category', 1, 100) &&
+        data.price is number && data.price >= 0 &&
+        isValidOptionalNonNegativeNumber('stock') &&
+        (!('variants' in data) || isValidList(data.variants, 50)) &&
+        isValidOptionalString('badge', 0, 50) &&
+        isValidOptionalString('badgeType', 0, 30) &&
+        isValidOptionalString('excerpt', 0, 500) &&
+        isValidOptionalString('description', 0, 4000) &&
+        isValidOptionalString('svgType', 0, 50) &&
+        isValidOptionalString('image', 0, 2048) &&
+        isValidOptionalString('imageUrl', 0, 2048) &&
+        isValidOptionalNonNegativeNumber('newestRank') &&
+        isValidOptionalString('status', 0, 60) &&
+        isValidOptionalString('statusNote', 0, 300) &&
+        isValidOptionalString('externalUrl', 0, 2048) &&
+        isValidOptionalString('externalLabel', 0, 100) &&
+        isValidOptionalString('creatorName', 0, 120) &&
+        (!('gallery' in data) || isValidList(data.gallery, 10)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidOrderCommon(data) {
+      return hasOnlyAllowedFields([
+          'userId', 'status', 'total', 'subtotal', 'shipping', 'discount',
+          'couponCode', 'orderId', 'action', 'customerName', 'phone',
+          'email', 'address', 'deliveryMethod', 'paymentMethod', 'items',
+          'slipStatus', 'slipFileName', 'trackingCode', 'deliveryNote',
+          'emailNotifiedAt', 'shippedAt', 'updatedAt', 'createdAt'
+        ]) &&
+        hasRequiredFields(['userId', 'status', 'total']) &&
+        validStringLength('userId', 1, 128) &&
+        validStringLength('status', 1, 50) &&
+        data.total is number && data.total >= 0 &&
+        isValidOptionalNonNegativeNumber('subtotal') &&
+        isValidOptionalNonNegativeNumber('shipping') &&
+        isValidOptionalNonNegativeNumber('discount') &&
+        isValidOptionalString('couponCode', 0, 50) &&
+        isValidOptionalString('orderId', 1, 50) &&
+        isValidOptionalString('action', 1, 50) &&
+        isValidOptionalString('customerName', 1, 120) &&
+        isValidOptionalString('phone', 1, 30) &&
+        isValidOptionalString('email', 0, 254) &&
+        isValidOptionalString('address', 1, 1000) &&
+        isValidOptionalString('deliveryMethod', 0, 50) &&
+        isValidOptionalString('paymentMethod', 1, 50) &&
+        (!('items' in data) || isValidList(data.items, 100)) &&
+        isValidOptionalString('slipStatus', 0, 60) &&
+        isValidOptionalString('slipFileName', 0, 200) &&
+        isValidOptionalString('trackingCode', 0, 120) &&
+        isValidOptionalString('deliveryNote', 0, 1000) &&
+        isValidOptionalString('emailNotifiedAt', 0, 64) &&
+        isValidOptionalString('shippedAt', 0, 64) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp) &&
+        (!('createdAt' in data) || data.createdAt is timestamp);
+    }
+
+    function isValidOrderCreate(data) {
+      return isValidOrderCommon(data) &&
+        data.userId == request.auth.uid &&
+        data.status == 'รอดำเนินการ';
+    }
+
+    function isValidOrderUpdate(data) {
+      return isValidOrderCommon(data) &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']);
+    }
+
+    function isValidAuditLog(data) {
+      return hasOnlyAllowedFields([
+          'event', 'detail', 'status', 'timestamp',
+          'actorUid', 'actorEmail', 'actorName', 'section',
+          'targetName', 'timeSlot', 'beforeSummary', 'afterSummary'
+        ]) &&
+        hasRequiredFields(['event', 'detail', 'status', 'timestamp']) &&
+        validStringLength('event', 1, 100) &&
+        validStringLength('detail', 0, 1000) &&
+        validStringLength('status', 1, 50) &&
+        validStringLength('timestamp', 1, 64) &&
+        isValidOptionalString('actorUid', 0, 128) &&
+        isValidOptionalString('actorEmail', 0, 254) &&
+        isValidOptionalString('actorName', 0, 120) &&
+        isValidOptionalString('section', 0, 80) &&
+        isValidOptionalString('targetName', 0, 200) &&
+        isValidOptionalString('timeSlot', 0, 50) &&
+        isValidOptionalString('beforeSummary', 0, 600) &&
+        isValidOptionalString('afterSummary', 0, 600);
+    }
+
+    function isValidSettings(data) {
+      return data is map &&
+        data.keys().size() > 0 &&
+        data.keys().size() <= 50 &&
+        isValidOptionalString('title', 0, 200) &&
+        isValidOptionalString('subtitle', 0, 500) &&
+        isValidOptionalString('announcement', 0, 1000) &&
+        isValidOptionalString('bannerImage', 0, 2048) &&
+        isValidOptionalString('bannerUrl', 0, 2048) &&
+        isValidOptionalString('heroTitle', 0, 200) &&
+        isValidOptionalString('heroSubtitle', 0, 500) &&
+        isValidOptionalString('heroImage', 0, 2048) &&
+        isValidOptionalString('footerText', 0, 1000) &&
+        (!('socialLinks' in data) || (data.socialLinks is map && data.socialLinks.keys().size() <= 20)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidReview(data) {
+      return data.userId is string &&
+        data.userId == request.auth.uid &&
+        data.rating is number &&
+        data.rating >= 1 &&
+        data.rating <= 5 &&
+        data.comment is string &&
+        data.comment.size() > 0 &&
+        data.comment.size() <= 1000;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Users collection: owner or admin can read; self-create locked to 'customer';
+    // owner update cannot modify role or uid; delete is forbidden.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.role == 'customer' &&
+        isValidUser(request.resource.data);
+      allow update: if isValidUser(request.resource.data) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        (
+          (isOwner(uid) && areImmutableFieldsUnchanged(['role'])) ||
+          isAdmin()
+        );
+      allow delete: if false;
+    }
+
+    // Products collection: public catalog read; admin-only write with schema validation.
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() &&
+        isValidProduct(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Orders collection: owner or admin can read; signed-in user creates own pending order;
+    // admin-only updates and deletes.
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidOrderCreate(request.resource.data);
+      allow update: if isAdmin() && isValidOrderUpdate(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Audit logs collection: admin-only read and create; immutable once written.
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAdmin() && isValidAuditLog(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    // Settings collection: public read for storefront CMS config; admin-only write.
+    match /settings/{docId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSettings(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Reviews collection: publicly readable on storefront; signed-in users can create
+    // their own reviews with validated rating (1..5) and comment (1..1000 chars);
+    // updates are forbidden; owner or admin can delete.
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidReview(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // Default deny-all rule for any unmatched paths.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

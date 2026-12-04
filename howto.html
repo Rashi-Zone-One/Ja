@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>วิธีการใช้งาน &amp; วิดีโอแนะนำ — ANOTHER TALES Official Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261203c" />
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none">
+            <circle cx="24" cy="24" r="22" fill="#9E1B2A" stroke="#D4AF37" stroke-width="1.5"/>
+            <path d="M27.5 11.5C20.6 12.2 15.5 18 15.5 25C15.5 32.5 21.5 38.5 29 38.5C32.2 38.5 35.1 37.3 37.4 35.4C33.4 36.8 28.7 35.7 25.7 32.4C22.4 28.8 22.3 23.2 25.4 19.4C27.2 17.2 29.8 16 32.5 15.8C31 13.3 29.4 12 27.5 11.5Z" fill="#D4AF37"/>
+            <circle cx="32" cy="24" r="2.2" fill="#FFF3D1"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">ANOTHER TALES</span>
+          <span class="brand-sub">OFFICIAL STUDIO STORE</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="/">หน้าแรก</a>
+        <a href="/products">สินค้า</a>
+        <a href="/categories">หมวดหมู่สินค้า</a>
+        <a href="/howto" class="active">วิธีการใช้งาน</a>
+        <a href="/#reviews">รีวิวร้าน</a>
+        <a href="/team">ทีมงาน</a>
+        <a href="/recover">ลืมหมายเลขคำสั่งซื้อ?</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="/products" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.85rem;">ดูหน้าสินค้า</a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="เมนูมือถือ">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="/">หน้าแรก</a>
+      <a href="/products">สินค้า</a>
+      <a href="/categories">หมวดหมู่สินค้า</a>
+      <a href="/howto">วิธีการใช้งาน</a>
+      <a href="/#reviews">รีวิวร้าน</a>
+      <a href="/team">ทีมงาน</a>
+      <a href="/recover">ลืมหมายเลขคำสั่งซื้อ?</a>
+    </div>
+  </header>
+
+  <main class="section" style="min-height: 78vh; padding-top: 42px;">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 28px;">
+        <span class="section-eyebrow">VIDEO TUTORIALS &amp; STORE GUIDE</span>
+        <h1 class="section-title">วิธีการใช้งานเว็บไซต์ &amp; วิดีโอแนะนำ</h1>
+        <p class="section-sub">รับชมคลิปวิดีโอสอนวิธีเลือกซื้อสินค้า การติดตั้งสกิน Minecraft การรับไฟล์ดิจิทัล และวิธีตรวจสอบออเดอร์</p>
+      </div>
+
+      <!-- Featured Main Video Player -->
+      <section class="howto-player-card" id="howto-player-section" aria-label="วิดีโอวิธีการใช้งานหลัก">
+        <div class="howto-video-frame" id="howto-player-frame">
+          <div class="howto-empty-player">กำลังโหลดวิดีโอแนะนำ...</div>
+        </div>
+        <div class="howto-player-meta">
+          <div style="flex: 1; min-width: 240px;">
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span class="badge-gold" id="howto-active-badge">✦ วิดีโอแนะนำ</span>
+              <span class="status-pill st-shipped" id="howto-active-source">YouTube Video</span>
+            </div>
+            <h2 id="howto-active-title">กำลังโหลด...</h2>
+            <p id="howto-active-desc"></p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-outline" id="howto-copy-link" style="padding: 9px 14px; font-size: 0.84rem;">🔗 แชร์ลิงก์คลิปนี้</button>
+            <a href="https://www.youtube.com/@AnotherTalesporject" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="howto-open-original" style="padding: 9px 14px; font-size: 0.84rem;">↗ เปิดวิดีโอต้นฉบับ</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Playlist Selector & Category Filter -->
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;">
+        <h3 style="color:#fff3d1;font-size:1.15rem;margin:0;">🎬 คลังวิดีโอวิธีการใช้งานทั้งหมด (<span id="howto-count-label">0</span> คลิป)</h3>
+        <div class="filter-tabs" id="howto-category-tabs" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="howto-playlist-grid" id="howto-playlist-grid"></div>
+
+      <!-- Written Quick Guide Summary -->
+      <section class="story-card" style="margin-top: 34px;">
+        <span class="section-eyebrow">QUICK 4-STEP CHECKLIST</span>
+        <h3>สรุปขั้นตอนการใช้งานร้านค้าแบบรวดเร็ว</h3>
+        <div class="episodes-grid" style="margin-top: 14px;">
+          <div class="episode-card">
+            <div class="episode-num">STEP 01</div>
+            <h4>เลือกร้านค้าตามหมวดหมู่</h4>
+            <p>เปิดหน้า "หมวดหมู่สินค้า" แล้วคลิกเข้าไปในร้าน สกิน Minecraft, อิโมจิ, ฟิกเกอร์ หรือภาพวาด</p>
+          </div>
+          <div class="episode-card">
+            <div class="episode-num">STEP 02</div>
+            <h4>ตรวจเช็กสต็อกและตัวเลือก</h4>
+            <p>คลิกสินค้าที่ต้องการเพื่อดูรายละเอียด ขนาด/ฟอร์แมตไฟล์ และคำชี้แจงประจำร้านก่อนตัดสินใจ</p>
+          </div>
+          <div class="episode-card">
+            <div class="episode-num">STEP 03</div>
+            <h4>ติดต่อสั่งซื้อ / รับงานทาง Discord</h4>
+            <p>ส่งลิงก์หรือชื่อสินค้าที่ต้องการให้ทีมงานทาง Discord เพื่อยืนยันคิวงานและรับไฟล์ตรงตามสเปก</p>
+          </div>
+          <div class="episode-card">
+            <div class="episode-num">STEP 04</div>
+            <h4>เช็กประวัติ &amp; สอบถามเพิ่มเติม</h4>
+            <p>หากลืมรหัสคำสั่งซื้อเดิม สามารถค้นหาได้ที่หน้า "ลืมหมายเลขคำสั่งซื้อ?" หรือสอบถามทีมงานได้ตลอด</p>
+          </div>
+        </div>
+        <div style="margin-top: 18px; display:flex; flex-wrap:wrap; gap:10px;">
+          <a href="/categories" class="btn btn-primary">📂 ไปหน้าหมวดหมู่ร้านค้า</a>
+          <a href="https://discord.gg/xdbUvJxaX" target="_blank" rel="noopener noreferrer" class="btn btn-outline">💬 ติดต่อทีมงานทาง Discord</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom" style="padding: 20px;">
+      <p>© 2026 Another Tales Official Store — วิดีโอวิธีการใช้งาน &amp; คู่มือลูกค้า</p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="store-layout.js?v=20261203c"></script>
+  <script src="media-config.js?v=20261203c"></script>
+  <script src="howto-page.js?v=20261203c"></script>
+  <script type="module" src="firebase-client.js?v=20261203c"></script>
+  <script src="secret-admin.js?v=20261203c"></script>
+</body>
+</html>

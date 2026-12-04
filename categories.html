@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หมวดหมู่สินค้าทั้งหมด — ANOTHER TALES Official Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261203c" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none">
+            <circle cx="24" cy="24" r="22" fill="#9E1B2A" stroke="#D4AF37" stroke-width="1.5"/>
+            <path d="M27.5 11.5C20.6 12.2 15.5 18 15.5 25C15.5 32.5 21.5 38.5 29 38.5C32.2 38.5 35.1 37.3 37.4 35.4C33.4 36.8 28.7 35.7 25.7 32.4C22.4 28.8 22.3 23.2 25.4 19.4C27.2 17.2 29.8 16 32.5 15.8C31 13.3 29.4 12 27.5 11.5Z" fill="#D4AF37"/>
+            <circle cx="32" cy="24" r="2.2" fill="#FFF3D1"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">ANOTHER TALES</span>
+          <span class="brand-sub">OFFICIAL STUDIO STORE</span>
+        </span>
+      </a>
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="/">หน้าแรก</a>
+        <a href="/products">สินค้า</a>
+        <a href="/categories" class="active">หมวดหมู่สินค้า</a>
+        <a href="/howto">วิธีการใช้งาน</a>
+        <a href="/#reviews">รีวิวร้าน</a>
+        <a href="/team">ทีมงาน</a>
+        <a href="/recover">ลืมหมายเลขคำสั่งซื้อ?</a>
+      </nav>
+      <div class="nav-actions">
+        <a href="/products" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.85rem;">ดูหน้าสินค้า</a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="เมนูมือถือ">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="/">หน้าแรก</a>
+      <a href="/products">สินค้า</a>
+      <a href="/categories">หมวดหมู่สินค้า</a>
+      <a href="/howto">วิธีการใช้งาน</a>
+      <a href="/#reviews">รีวิวร้าน</a>
+      <a href="/team">ทีมงาน</a>
+      <a href="/recover">ลืมหมายเลขคำสั่งซื้อ?</a>
+    </div>
+  </header>
+
+  <main class="section" style="min-height: 75vh;">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 24px;">
+        <span class="section-eyebrow">SHOP CATEGORIES DIRECTORY</span>
+        <h1 class="section-title">เลือกหมวดหมู่ร้านค้าที่ต้องการ</h1>
+        <p class="section-sub">คลิกเข้าไปที่แต่ละร้าน/หมวดหมู่ เพื่อเลือกชมและสั่งซื้อสินค้าภายในร้านนั้นโดยตรง</p>
+      </div>
+
+      <div class="cat-search-bar">
+        <a href="/products" class="store-back-btn">🛍️ ดูสินค้าทั้งหมดทุกร้าน (<span id="all-prods-total">8</span>)</a>
+        <div class="search-box" style="min-width: min(300px, 100%);">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20L16.65 16.65" stroke-linecap="round"/>
+          </svg>
+          <input type="text" id="cat-search-input" placeholder="ค้นหาหมวดหมู่ร้านค้า..." aria-label="ค้นหาหมวดหมู่ร้านค้า" />
+        </div>
+      </div>
+
+      <div id="categories-sections">
+        <div class="team-section" id="cat-section-categories" style="margin-bottom: 32px;">
+          <div class="team-header">
+            <span class="team-label">🗂️ ร้านค้าแยกตามประเภทสินค้า (Product Stores)</span>
+            <span class="team-hint">คลิกการ์ดร้านค้าเพื่อเข้าไปชมสินค้าภายในหมวดนั้น</span>
+          </div>
+          <div class="cat-dir-grid" id="categories-grid-categories"></div>
+        </div>
+
+        <div class="team-section" id="cat-section-collections" style="margin-bottom: 28px;">
+          <div class="team-header">
+            <span class="team-label">⚔️ ร้านค้าแยกตามคอลเลกชันซีรีส์ (World Stores)</span>
+            <span class="team-hint">เลือกชมสินค้าตามจักรวาลของ Another Tales</span>
+          </div>
+          <div class="cat-dir-grid" id="categories-grid-collections"></div>
+        </div>
+
+        <div class="team-section hidden" id="cat-section-all">
+          <div class="team-header">
+            <span class="team-label">✦ ภาพรวมร้านค้า (All Stores)</span>
+          </div>
+          <div class="cat-dir-grid" id="categories-grid-all"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p id="secret-admin-trigger">© 2026 Another Tales Store — <a href="index.html">หน้าแรก</a> • <a href="/products">สินค้า</a> • <a href="/howto">วิธีการใช้งาน</a> • <a href="team.html">ทีมงาน</a> • <a href="recover.html">ลืมหมายเลขคำสั่งซื้อ</a> • <a href="https://discord.gg/xdbUvJxaX" target="_blank" rel="noopener noreferrer">Discord ติดต่อร้าน</a> • <a href="https://web.facebook.com/profile.php?id=61550865576054" target="_blank" rel="noopener noreferrer">ผู้พัฒนาเว็บ (Facebook)</a></p>
+    </div>
+  </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="store-layout.js?v=20261203c"></script>
+  <script src="media-config.js?v=20261203c"></script>
+  <script src="categories-page.js?v=20261203c"></script>
+  <script type="module" src="firebase-client.js?v=20261203c"></script>
+  <script src="secret-admin.js?v=20261203c"></script>
+</body>
+</html>

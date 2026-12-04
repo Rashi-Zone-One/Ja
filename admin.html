@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANOTHER TALES — Secure Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261203c" />
+  <style>
+    .admin-shell { min-height: 100vh; position: relative; z-index: 2; padding-bottom: 60px; }
+    .admin-login-wrap { min-height: calc(100vh - 74px); display: grid; place-items: center; padding: 24px; }
+    .admin-login-card { width: min(460px, 100%); background: var(--bg-card); border: 1px solid var(--gold-border); border-radius: var(--radius-lg); padding: 32px; box-shadow: 0 24px 60px rgba(0,0,0,0.65); }
+    .security-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: rgba(46, 204, 113, 0.14); border: 1px solid rgba(46, 204, 113, 0.4); color: #6ee7a0; font-size: 0.78rem; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 28px 0; }
+    .kpi-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px; }
+    .kpi-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-val { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; color: var(--gold-soft); }
+    .admin-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border-subtle); }
+    th { color: var(--gold-soft); font-weight: 600; background: var(--bg-surface); white-space: nowrap; }
+    .status-select { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 0.82rem; }
+    .sec-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+    .sec-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 22px; }
+    .sec-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 14px; font-size: 0.88rem; }
+    .sec-list li { display: flex; gap: 10px; color: var(--text-muted); }
+    .sec-ok { color: #6ee7a0; font-weight: 700; }
+    .admin-err { color: #ff6b7d; font-size: 0.86rem; margin-top: 10px; }
+    .prod-add-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 18px; margin-bottom: 18px; }
+    .prod-add-form input, .prod-add-form select { padding: 9px 12px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main); font-family: inherit; font-size: 0.86rem; }
+    @media (max-width: 860px) { .sec-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-text">
+          <span class="brand-title">ANOTHER TALES</span>
+          <span class="brand-sub">SECURE ADMIN CONSOLE</span>
+        </span>
+      </a>
+      <div class="nav-actions">
+        <span class="admin-actor-badge hidden" id="admin-actor-badge" title="ผู้ดูแลระบบที่กำลังใช้งาน">
+          <img id="admin-actor-avatar" class="admin-actor-avatar hidden" alt="Admin Profile" />
+          <span id="admin-actor-name">Admin</span>
+        </span>
+        <span class="nav-pill-btn">
+          <span class="status-dot" id="admin-db-dot"></span>
+          <span id="admin-mode-label">ตรวจสอบโหมด...</span>
+        </span>
+        <a href="/" class="btn btn-outline" style="padding: 8px 14px; font-size: 0.85rem;">← กลับหน้าร้าน</a>
+        <button class="btn btn-primary hidden" id="admin-logout-btn" style="padding: 8px 14px; font-size: 0.85rem;" type="button">🔒 ออกจากระบบ &amp; ล็อก</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <!-- Login View -->
+    <section class="admin-login-wrap" id="admin-login-section">
+      <div class="admin-login-card">
+        <span class="security-badge">🔒 Strict Per-Visit Auth • ล็อกอินใหม่ทุกครั้ง</span>
+        <h2 style="margin-bottom: 6px;">เข้าสู่ระบบแอดมิน</h2>
+        <p class="checkout-sub" id="admin-login-desc">
+          ระบบบังคับยืนยันตัวตนใหม่ทุกครั้งที่เปิดหรือรีเฟรชหน้าหลังบ้าน เพื่อความปลอดภัยสูงสุด
+        </p>
+
+        <form id="admin-login-form" class="checkout-form" autocomplete="off">
+          <div class="form-group">
+            <label for="admin-email">อีเมลแอดมิน</label>
+            <input type="email" id="admin-email" required placeholder="aocymsmoitrn@gmail.com" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="admin-password">รหัสผ่านแอดมิน</label>
+            <input type="password" id="admin-password" required autocomplete="new-password" placeholder="กรอกรหัสผ่านแอดมิน" />
+          </div>
+          <button type="submit" class="btn btn-primary full-width">เข้าสู่ระบบแอดมิน</button>
+          <button type="button" class="btn btn-outline full-width" id="admin-google-btn">
+            🔵 เข้าสู่ระบบด้วย Google (แนะนำ)
+          </button>
+          <p class="admin-err hidden" id="admin-login-error"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Dashboard View -->
+    <section class="container hidden" id="admin-dashboard-section" style="padding-top: 28px;">
+      <!-- System & Status Health Strip -->
+      <div class="admin-health-strip" id="admin-health-strip">
+        <div class="health-pills-group" id="admin-health-pills">
+          <span class="health-pill ok">🔥 Firestore: พร้อมใช้งาน</span>
+          <span class="health-pill warn" id="health-email-pill">📧 อีเมลแจ้งเตือน: ตรวจสอบการตั้งค่า</span>
+          <span class="health-pill ok" id="health-catalog-pill">🛍️ สินค้าพร้อมขาย: 0</span>
+          <span class="health-pill ok" id="health-team-pill">👥 รูปโปรไฟล์ทีมงาน: 0/15</span>
+          <span class="health-pill paused">⏸️ ชำระเงินออนไลน์: ปิดชั่วคราว</span>
+          <span class="health-pill ok" id="health-orders-pill">📦 ออเดอร์ค้างส่ง: 0</span>
+        </div>
+        <button type="button" class="btn btn-outline" id="check-all-status-btn" style="padding:6px 12px;font-size:0.8rem;">🔍 เช็คสถานะทุกระบบ</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">ยอดขายรวมทั้งหมด</div>
+          <div class="kpi-val" id="kpi-revenue">฿0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">คำสั่งซื้อทั้งหมด</div>
+          <div class="kpi-val" id="kpi-orders">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">รอดำเนินการ</div>
+          <div class="kpi-val" id="kpi-pending">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">รายการสินค้า</div>
+          <div class="kpi-val" id="kpi-products">0</div>
+        </div>
+      </div>
+
+      <div class="admin-nav-groups" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px;">
+        <div class="admin-tab-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;">
+          <span style="font-size:0.74rem;color:var(--gold);font-weight:700;margin-right:4px;">การขาย:</span>
+          <button class="filter-tab active" data-admin-tab="orders" type="button">📦 คำสั่งซื้อ</button>
+          <button class="filter-tab" data-admin-tab="products" type="button">🛍️ สินค้า &amp; สต็อก</button>
+          <button class="filter-tab" data-admin-tab="categories" type="button">📂 หมวดหมู่สินค้า</button>
+          <button class="filter-tab" data-admin-tab="coupons" type="button">🎟️ คูปอง &amp; ส่วนลด</button>
+        </div>
+        <div class="admin-tab-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;">
+          <span style="font-size:0.74rem;color:var(--gold);font-weight:700;margin-right:4px;">หน้าบ้าน &amp; ทีม:</span>
+          <button class="filter-tab" data-admin-tab="team" type="button">👥 ทีมงาน</button>
+          <button class="filter-tab" data-admin-tab="pages" type="button">📄 หน้าสินค้าแยก</button>
+          <button class="filter-tab" data-admin-tab="howto" type="button">🎬 วิดีโอวิธีใช้งาน</button>
+          <button class="filter-tab" data-admin-tab="media" type="button">📸 คลังรูปภาพ &amp; พื้นหลัง</button>
+          <button class="filter-tab" data-admin-tab="bgm" type="button">🎵 เสียงเพลงพื้นหลัง</button>
+          <button class="filter-tab" data-admin-tab="reviews" type="button">⭐ รีวิวลูกค้า</button>
+          <button class="filter-tab" data-admin-tab="cms" type="button">🎨 แก้ไขหน้าบ้าน (CMS)</button>
+        </div>
+        <div class="admin-tab-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;">
+          <span style="font-size:0.74rem;color:var(--gold);font-weight:700;margin-right:4px;">ระบบ &amp; สถิติ:</span>
+          <button class="filter-tab" data-admin-tab="email" type="button">📧 แจ้งเตือนอีเมล &amp; เช็คสถานะ</button>
+          <button class="filter-tab" data-admin-tab="analytics" type="button">📊 กราฟผู้เข้าชม &amp; สถานะ</button>
+          <button class="filter-tab" data-admin-tab="history" type="button">🕒 ประวัติการแก้ไขเว็บ</button>
+          <button class="filter-tab" data-admin-tab="security" type="button">🛡️ ความปลอดภัย &amp; Log</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+        <button class="btn btn-outline" id="export-csv-btn" type="button" style="padding:8px 14px;font-size:0.84rem;">📥 Export Orders เป็น CSV (Google Sheets)</button>
+        <button class="btn btn-outline" id="sync-sheets-btn" type="button" style="padding:8px 14px;font-size:0.84rem;">🔗 ซิงค์เข้า script.google.com</button>
+        <button class="btn btn-outline" id="seed-firestore-btn" type="button" style="padding:8px 14px;font-size:0.84rem;">🔄 ซิงค์สินค้า &amp; 4 หมวดใหม่ขึ้น Firestore</button>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="tab-orders">
+        <div class="admin-toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="orders-status-filter">
+            <button type="button" class="filter-tab active" data-filter-order="all">ทั้งหมด</button>
+            <button type="button" class="filter-tab" data-filter-order="รอดำเนินการ">ยังไม่ส่ง / รอดำเนินการ</button>
+            <button type="button" class="filter-tab" data-filter-order="กำลังดำเนินการ">กำลังดำเนินการ</button>
+            <button type="button" class="filter-tab" data-filter-order="กำลังจัดส่ง">เตรียมจัดส่ง</button>
+            <button type="button" class="filter-tab" data-filter-order="สินค้าส่งแล้ว">สินค้าส่งแล้ว</button>
+            <button type="button" class="filter-tab" data-filter-order="สำเร็จ">สำเร็จ</button>
+            <button type="button" class="filter-tab" data-filter-order="ยกเลิก">ยกเลิก</button>
+          </div>
+          <input type="text" id="orders-search-input" placeholder="🔍 ค้นหารหัสออเดอร์ / อีเมล / ชื่อลูกค้า..." style="min-width:240px;" />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>รหัสออเดอร์</th>
+                <th>ลูกค้า &amp; อีเมล</th>
+                <th>ยอดรวม</th>
+                <th>สลิป</th>
+                <th>วันที่</th>
+                <th>พัสดุ / ลิงก์รับของ</th>
+                <th>แก้ไขสถานะ &amp; แจ้งอีเมล</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Products Tab -->
+      <div id="tab-products" class="hidden">
+        <form id="admin-add-product-form" class="prod-add-form">
+          <input type="text" id="new-prod-id" placeholder="รหัสสินค้า (เช่น ac-pin)" required />
+          <input type="text" id="new-prod-title" placeholder="ชื่อสินค้า" required />
+          <select id="new-prod-col">
+            <option value="another-company">Another Company</option>
+            <option value="guildgate">GuildGate</option>
+          </select>
+          <select id="new-prod-cat">
+            <option value="minecraft-skin">สกิน Minecraft</option>
+            <option value="emoji">อิโมจิ</option>
+            <option value="figure">ฟิกเกอร์</option>
+            <option value="artwork">ภาพวาด</option>
+          </select>
+          <input type="number" id="new-prod-price" placeholder="ราคา (บาท)" min="0" required />
+          <input type="number" id="new-prod-stock" placeholder="สต็อก" min="0" value="50" required />
+          <select id="new-prod-status" title="สถานะสินค้า">
+            <option value="พร้อมส่ง">🟢 พร้อมส่ง (เปิดขาย)</option>
+            <option value="กำลังดำเนินการ">🔵 กำลังดำเนินการ / เตรียมของ</option>
+            <option value="สินค้าส่งแล้ว">✅ สินค้าส่งแล้ว / จัดส่งรอบนี้ครบ</option>
+            <option value="ยังไม่ส่ง">🟡 ยังไม่ส่ง / รอคิวจัดทำ</option>
+            <option value="พรีออเดอร์">🟣 พรีออเดอร์ (Pre-Order)</option>
+            <option value="สินค้าหมด">🔴 สินค้าหมด (Out of Stock)</option>
+            <option value="หยุดขายชั่วคราว">⏸️ หยุดขายชั่วคราว</option>
+          </select>
+          <input type="text" id="new-prod-status-note" placeholder="หมายเหตุสถานะ (เช่น จัดส่งภายใน 24 ชม.)" />
+          <input type="text" id="new-prod-badge" placeholder="ป้ายกำกับ (เช่น NEW)" value="NEW" />
+          <select id="new-prod-badge-type" title="สีป้ายกำกับ">
+            <option value="crimson">🔴 ป้ายธีม Crimson</option>
+            <option value="neon">🔵 ป้ายธีม Neon</option>
+            <option value="gold">🟡 ป้ายธีม Gold</option>
+          </select>
+          <input type="number" id="new-prod-rank" min="1" placeholder="ลำดับแนะนำ (1=บนสุด)" />
+          <input type="text" id="new-prod-variants" placeholder="ตัวเลือก/ไซส์ คั่นด้วยจุลภาค (เช่น Steve 64px, Alex Slim)" style="grid-column: span 2;" />
+          <input type="text" id="new-prod-creator" placeholder="ชื่อผู้สร้าง / โปรไฟล์เจ้าของงาน (ไม่บังคับ)" />
+          <input type="url" id="new-prod-external-url" placeholder="ลิงก์เพิ่มเติม / โปรไฟล์ / วิดีโอรีวิว URL (ไม่บังคับ)" />
+          <input type="text" id="new-prod-external-label" placeholder="ข้อความปุ่มลิงก์ (เช่น ดูโปรไฟล์เพิ่มเติม)" />
+          <div class="admin-upload-inline" style="grid-column: 1 / -1;">
+            <input type="text" id="new-prod-image" placeholder="URL รูปสินค้า (เช่น assets/product-skin.jpg หรือกดอัปโหลดรูปด้านขวา)" style="flex:1;min-width:200px;" />
+            <label class="admin-upload-btn" title="อัปโหลดไฟล์รูปสินค้าจากเครื่อง">
+              <span>📤 อัปโหลดรูปสินค้า</span>
+              <input type="file" id="new-prod-image-file" accept="image/*" hidden />
+            </label>
+            <button type="button" class="admin-del-img-btn" id="new-prod-image-clear" title="ลบรูปสินค้าออก">🗑️ ลบรูป</button>
+            <img id="new-prod-image-preview" class="hidden" alt="ตัวอย่างรูปสินค้า" style="height:44px;width:44px;object-fit:cover;border-radius:8px;border:1px solid var(--gold-border);" />
+          </div>
+          <input type="text" id="new-prod-excerpt" placeholder="คำอธิบายสั้น (แสดงบนการ์ดสินค้า)" style="grid-column: 1 / -1;" />
+          <textarea id="new-prod-desc" rows="3" placeholder="พารากราฟรายละเอียดสินค้าฉบับเต็ม (สามารถเว้นบรรทัดได้ แสดงในหน้าดูรายละเอียดสินค้า)..." style="grid-column: 1 / -1;padding:10px 12px;border-radius:8px;background:var(--bg-surface);border:1px solid var(--border-subtle);color:var(--text-main);font-family:inherit;resize:vertical;"></textarea>
+          <button type="submit" class="btn btn-primary" id="prod-save-btn">+ เพิ่ม / บันทึกสินค้า</button>
+        </form>
+
+        <div class="admin-toolbar">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="products-status-filter">
+            <button type="button" class="filter-tab active" data-filter-prod-status="all">สินค้าทั้งหมด</button>
+            <button type="button" class="filter-tab" data-filter-prod-status="พร้อมส่ง">พร้อมส่ง</button>
+            <button type="button" class="filter-tab" data-filter-prod-status="กำลังดำเนินการ">กำลังดำเนินการ</button>
+            <button type="button" class="filter-tab" data-filter-prod-status="สินค้าส่งแล้ว">สินค้าส่งแล้ว</button>
+            <button type="button" class="filter-tab" data-filter-prod-status="ยังไม่ส่ง">ยังไม่ส่ง</button>
+            <button type="button" class="filter-tab" data-filter-prod-status="พรีออเดอร์">พรีออเดอร์</button>
+            <button type="button" class="filter-tab" data-filter-prod-status="สินค้าหมด">สินค้าหมด</button>
+          </div>
+          <input type="text" id="products-search-input" placeholder="🔍 ค้นหาชื่อ / รหัสสินค้า..." style="min-width:220px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; ชื่อสินค้า</th>
+                <th>คอลเลกชัน / หมวด</th>
+                <th>ราคา / สต็อก</th>
+                <th>แก้ไขสถานะสินค้า</th>
+                <th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Categories Tab -->
+      <div id="tab-categories" class="hidden">
+        <div class="sec-card" style="margin-bottom: 16px;">
+          <h4 style="margin-bottom: 10px;">📂 เพิ่ม / แก้ไขหมวดหมู่ &amp; คอลเลกชัน (เลือกตำแหน่งแสดงผลได้)</h4>
+          <form id="admin-cat-form" class="prod-add-form" style="padding:12px;">
+            <input type="text" id="cat-id" placeholder="ID ภาษาอังกฤษ (เช่น limited)" required />
+            <input type="text" id="cat-title" placeholder="ชื่อหมวดหมู่ / คอลเลกชัน" required />
+            <input type="text" id="cat-icon" placeholder="ไอคอน (เช่น 🔥)" value="✦" required />
+            <select id="cat-group" required>
+              <option value="category">ประเภทสินค้า (Product Category)</option>
+              <option value="collection">คอลเลกชัน / ซีรีส์ (Collection)</option>
+              <option value="all">ภาพรวม / แนะนำ (Overview)</option>
+            </select>
+            <select id="cat-visible" required>
+              <option value="true">แสดงบนแถบกรองหน้าร้าน + หน้าหมวดหมู่</option>
+              <option value="false">แสดงเฉพาะหน้าหมวดหมู่ (ซ่อนจากแถบกรองหน้าร้าน)</option>
+            </select>
+            <input type="text" id="cat-desc" placeholder="คำอธิบายสั้น" style="grid-column: span 2;" required />
+            <div class="admin-upload-inline" style="grid-column: span 2;">
+              <input type="text" id="cat-image" placeholder="รูปแบนเนอร์หมวดหมู่ (เช่น assets/product-skin.jpg หรืออัปโหลด)" style="flex:1;min-width:180px;" />
+              <label class="admin-upload-btn" title="อัปโหลดรูปแบนเนอร์หมวดหมู่">
+                <span>📤 อัปโหลดรูปหมวด</span>
+                <input type="file" id="cat-image-file" accept="image/*" hidden />
+              </label>
+              <button type="button" class="admin-del-img-btn" id="cat-image-clear" title="ลบรูปหมวดหมู่นี้ออก">🗑️ ลบรูป</button>
+              <img id="cat-image-preview" class="hidden" alt="ตัวอย่างแบนเนอร์หมวดหมู่" style="height:40px;width:68px;object-fit:cover;border-radius:8px;border:1px solid var(--gold-border);" />
+            </div>
+            <textarea id="cat-notice" rows="2" placeholder="⚠️ คำชี้แจง / เงื่อนไขร้านค้าสำหรับหมวดหมู่นี้ (แสดงบนหน้าร้านค้า)" style="grid-column: span 2; width: 100%; background: var(--bg-obsidian); color: var(--text-parchment); border: 1px solid rgba(212,175,55,0.22); border-radius: 6px; padding: 10px 12px; font-family: inherit;"></textarea>
+            <button type="submit" class="btn btn-primary">+ เพิ่ม / บันทึกหมวดหมู่</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ไอคอน</th><th>ชื่อหมวดหมู่ (ID)</th><th>กลุ่มที่แสดง</th><th>สินค้า</th><th>จัดการ</th></tr></thead>
+              <tbody id="admin-cats-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+            <h4>📦 จัดสรรสินค้าเข้าหมวดหมู่ &amp; คอลเลกชัน (เลือกได้ว่าสินค้าไหนอยู่ไหน)</h4>
+            <button type="button" class="btn btn-primary" id="save-all-assign-btn" style="padding:6px 14px;font-size:0.82rem;">💾 บันทึกการจัดวางทั้งหมด</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>สินค้า</th><th>คอลเลกชัน (Collection)</th><th>ประเภทสินค้า (Category)</th><th>บันทึก</th></tr></thead>
+              <tbody id="admin-assign-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coupons Tab -->
+      <div id="tab-coupons" class="hidden">
+        <div class="sec-card">
+          <h4 style="margin-bottom: 6px;">🎟️ จัดการคูปองส่วนลด &amp; บังคับวันหมดอายุ</h4>
+          <p class="checkout-sub">หากเลยวันที่กำหนด ระบบหน้าร้านจะปฏิเสธการใช้คูปองอัตโนมัติทันที</p>
+          <form id="admin-coupon-form" class="prod-add-form" style="padding:12px;">
+            <input type="text" id="cp-code" placeholder="รหัสคูปอง (เช่น SALE20)" required />
+            <select id="cp-type">
+              <option value="percent">ลดเป็น % (เปอร์เซ็นต์)</option>
+              <option value="fixed">ลดเป็น บาท (คงที่)</option>
+            </select>
+            <input type="number" id="cp-value" placeholder="มูลค่าส่วนลด" min="1" required />
+            <input type="number" id="cp-min" placeholder="ยอดขั้นต่ำ (บาท)" min="0" value="0" required />
+            <input type="date" id="cp-expires" title="วันหมดอายุ" required />
+            <select id="cp-active">
+              <option value="true">เปิดใช้งาน</option>
+              <option value="false">ปิดชั่วคราว</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ บันทึกคูปอง</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัสคูปอง</th>
+                  <th>ส่วนลด</th>
+                  <th>ขั้นต่ำ</th>
+                  <th>วันหมดอายุ</th>
+                  <th>สถานะ</th>
+                  <th>จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="admin-coupons-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Tab -->
+      <div id="tab-team" class="hidden">
+        <div class="sec-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h4 style="margin-bottom: 4px;">👥 เพิ่ม / แก้ไขทีมงาน &amp; โปรไฟล์ครีเอเตอร์ (แยกเฉพาะทีมงาน)</h4>
+              <p class="muted" style="font-size:0.82rem;">อัปโหลดรูปโปรไฟล์ ลบรูป แก้ไขบทบาท ลิงก์ YouTube/โซเชียล และสลับลำดับแสดงผลบนหน้าแรกและหน้า /team ได้ทันที</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" class="btn btn-outline" id="team-pull-sheets-btn" style="padding:7px 12px;font-size:0.82rem;">📥 ดึงข้อมูลทีมงานจาก Google Sheets</button>
+              <button type="button" class="coupon-btn" id="team-restore-btn">↺ คืนค่าทีมงานเริ่มต้น (15 ช่อง)</button>
+            </div>
+          </div>
+          <form id="admin-team-form" class="prod-add-form" style="padding:14px;">
+            <input type="text" id="team-name" placeholder="ชื่อช่อง / ครีเอเตอร์ *" required />
+            <input type="text" id="team-subs" placeholder="ผู้ติดตาม (เช่น ผู้ติดตาม 1.2 พัน คน) *" required />
+            <input type="text" id="team-role" placeholder="บทบาท / หน้าที่ (เช่น นักพากย์ &amp; ครีเอเตอร์)" />
+            <input type="text" id="team-initials" placeholder="อักษรย่อ (2-3 ตัว)" maxlength="3" required />
+            <input type="url" id="team-url" placeholder="ลิงก์ YouTube หลัก *" required />
+            <input type="url" id="team-secondary-url" placeholder="ลิงก์โปรไฟล์เสริม (TikTok / X / Facebook URL)" />
+            <div class="admin-upload-inline" style="grid-column: 1 / -1;">
+              <input type="text" id="team-avatar-image" placeholder="URL รูปโปรไฟล์ทีมงาน (หรือกดอัปโหลดไฟล์รูปด้านขวา)" style="flex:1;min-width:200px;" />
+              <label class="admin-upload-btn" title="อัปโหลดรูปโปรไฟล์ทีมงาน">
+                <span>📤 อัปโหลดรูปโปรไฟล์</span>
+                <input type="file" id="team-avatar-file" accept="image/*" hidden />
+              </label>
+              <button type="button" class="admin-del-img-btn" id="team-avatar-clear" title="ลบรูปโปรไฟล์ออก">🗑️ ลบรูป</button>
+              <img id="team-avatar-preview" class="hidden" alt="ตัวอย่างรูปโปรไฟล์ทีมงาน" style="height:44px;width:44px;object-fit:cover;border-radius:999px;border:1px solid var(--gold-border);" />
+            </div>
+            <button type="submit" class="btn btn-primary">+ บันทึกทีมงาน</button>
+          </form>
+          <div class="team-avatar-summary-bar" id="team-avatar-summary">
+            <span>📸 สถานะรูปโปรไฟล์ทีมงาน: กำลังตรวจสอบ...</span>
+            <span class="muted">คลิกปุ่ม "📤 เพิ่มรูป" ที่แถวของทีมงานคนนั้นได้ทันที หรือนำไปใส่จากแท็บ 📸 คลังรูปภาพ</span>
+          </div>
+          <div class="table-wrap" style="max-height: 440px; overflow-y: auto;">
+            <table>
+              <thead><tr><th>โปรไฟล์ทีมงาน</th><th>ผู้ติดตาม / บทบาท &amp; ลิงก์</th><th>จัดการ</th></tr></thead>
+              <tbody id="admin-team-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews Moderation Tab -->
+      <div id="tab-reviews" class="hidden">
+        <div class="sec-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h4>⭐ จัดการรีวิวลูกค้า (Cloud Firestore)</h4>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLScqKRN7-9yGzFBwcmV4gRq8qPy3UpA9vrTvfFbri2JloqZQoQ/viewform?usp=header" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:6px 12px;font-size:0.82rem;">📝 เปิด Google Form รีวิว</a>
+          </div>
+          <div class="order-history-list" id="admin-reviews-list">
+            <p class="muted">กำลังโหลดรีวิวจริง...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics Tab -->
+      <div id="tab-analytics" class="hidden">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px;">
+          <button type="button" class="btn btn-outline" id="reset-analytics-btn" style="padding:7px 14px;font-size:0.82rem;">🔄 รีเซ็ตสถิติผู้เข้าชมเป็น 0 (ล้างข้อมูลค้าง)</button>
+        </div>
+        <div class="kpi-grid" style="margin-top: 0;">
+          <div class="kpi-card">
+            <div class="kpi-label">ผู้เข้าชมวันนี้ (Unique / Views)</div>
+            <div class="kpi-val" id="kpi-visitors-today">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">ผู้เข้าชมรวม 7 วัน</div>
+            <div class="kpi-val" id="kpi-visitors-7d">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">อัตราการสั่งซื้อ (Conversion)</div>
+            <div class="kpi-val" id="kpi-conversion">0%</div>
+          </div>
+        </div>
+
+        <div class="sec-grid">
+          <div class="sec-card">
+            <h4 style="margin-bottom: 12px;">📈 กราฟผู้เข้าชมเว็บไซต์รายวัน (7 วันล่าสุด)</h4>
+            <div id="visitors-chart" style="width: 100%; min-height: 230px;"></div>
+          </div>
+          <div class="sec-card">
+            <h4 style="margin-bottom: 12px;">🧭 สัดส่วนการเข้าชมแต่ละหน้า &amp; คอลเลกชัน</h4>
+            <div id="pages-chart" style="display: flex; flex-direction: column; gap: 12px; margin-top: 10px;"></div>
+          </div>
+          <div class="sec-card" style="grid-column: 1 / -1;">
+            <h4 style="margin-bottom: 12px;">📊 กราฟสัดส่วนสถานะสินค้า &amp; สถานะการจัดส่งคำสั่งซื้อ</h4>
+            <div id="status-breakdown-chart" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Site CMS Tab -->
+      <div id="tab-cms" class="hidden">
+        <div class="sec-card">
+          <h4 style="margin-bottom: 4px;">🎨 แก้ไขหน้าบ้านทั้งหมด (รูปเว็บ, ข้อความ, ลิงก์, โปรโมชัน)</h4>
+          <p class="checkout-sub">การเปลี่ยนแปลงจะมีผลกับหน้าร้านค้า (index.html) ทันที</p>
+
+          <form id="admin-cms-form" class="checkout-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cms-brand-title">ชื่อร้าน / แบรนด์</label>
+                <input type="text" id="cms-brand-title" required />
+              </div>
+              <div class="form-group">
+                <label for="cms-brand-sub">คำโปรยใต้โลโก้</label>
+                <input type="text" id="cms-brand-sub" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cms-announcement">ข้อความแถบประกาศด้านบน</label>
+              <input type="text" id="cms-announcement" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cms-hero-pill">ป้ายเหนือหัวข้อ Hero</label>
+                <input type="text" id="cms-hero-pill" />
+              </div>
+              <div class="form-group">
+                <label for="cms-hero-image">รูปพื้นหลังส่วน Hero (URL หรืออัปโหลด / ลบได้)</label>
+                <div class="admin-upload-inline">
+                  <input type="text" id="cms-hero-image" placeholder="assets/hero-banner.jpg (เว้นว่างเพื่อซ่อนรูป)" style="flex:1;min-width:160px;" />
+                  <label class="admin-upload-btn" title="อัปโหลดรูปพื้นหลัง Hero">
+                    <span>📤 อัปโหลด</span>
+                    <input type="file" id="cms-hero-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="admin-del-img-btn" id="cms-hero-clear" title="ลบรูป Hero ออก">🗑️ ลบรูป</button>
+                </div>
+                <img id="cms-hero-preview" alt="ตัวอย่างแบนเนอร์" style="margin-top:8px;max-height:90px;border-radius:8px;border:1px solid var(--gold-border);object-fit:cover;width:100%;" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cms-hero-desc">คำอธิบายใต้ Hero Banner</label>
+              <textarea id="cms-hero-desc" rows="2"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cms-about-title">หัวข้อพารากราฟเกี่ยวกับร้าน / นโยบายจัดส่ง</label>
+                <input type="text" id="cms-about-title" placeholder="เช่น เกี่ยวกับ Another Tales Store &amp; การจัดส่ง" />
+              </div>
+              <div class="form-group">
+                <label for="cms-about-badge">ป้ายหัวข้อ (Eyebrow)</label>
+                <input type="text" id="cms-about-badge" placeholder="เช่น STUDIO STORY &amp; DELIVERY" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="cms-about-paragraph">พารากราฟเนื้อหาร้านค้า / ข้อมูลการจัดส่ง (แสดงบนหน้าแรกและหน้าสินค้า)</label>
+              <textarea id="cms-about-paragraph" rows="4" placeholder="เขียนพารากราฟแนะนำร้าน เงื่อนไขการส่งสกิน Minecraft, อิโมจิ, ฟิกเกอร์ และภาพวาด หรือข่าวสารประจำซีซัน..."></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cms-youtube-url">ลิงก์ช่อง YouTube</label>
+                <input type="url" id="cms-youtube-url" required />
+              </div>
+              <div class="form-group">
+                <label for="cms-tiktok-url">ลิงก์ช่อง TikTok</label>
+                <input type="url" id="cms-tiktok-url" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cms-discord-url">ลิงก์ Discord ร้านค้า</label>
+                <input type="url" id="cms-discord-url" placeholder="https://discord.gg/xdbUvJxaX" />
+              </div>
+              <div class="form-group">
+                <label for="cms-facebook-url">ลิงก์ Facebook ผู้พัฒนา / เพจ</label>
+                <input type="url" id="cms-facebook-url" placeholder="https://web.facebook.com/profile.php?id=61550865576054" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cms-free-shipping">ยอดขั้นต่ำส่งฟรี (บาท)</label>
+                <input type="number" id="cms-free-shipping" min="0" required />
+              </div>
+              <div class="form-group">
+                <label for="cms-shipping-fee">ค่าจัดส่งปกติ (บาท)</label>
+                <input type="number" id="cms-shipping-fee" min="0" required />
+              </div>
+            </div>
+
+            <div class="db-actions-row">
+              <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าหน้าบ้าน</button>
+              <button type="button" class="btn btn-outline" id="cms-reset-btn">↺ คืนค่าเริ่มต้น</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Homepage Auto-Sliding Banner Manager -->
+        <div class="sec-card" style="margin-top: 18px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h4 style="margin-bottom:4px;">🖼️ แบนเนอร์ภาพเลื่อนอัตโนมัติบนหน้าหลัก (Auto-Slide Carousel)</h4>
+              <p class="muted" style="font-size:0.84rem;">จัดการภาพแบนเนอร์ที่สไลด์ต่อเนื่องตลอดเวลาที่ด้านบนสุดของหน้าแรก พร้อมปุ่มคลิกลัดเข้าหมวดสินค้า</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label for="banner-interval-sec" style="font-size:0.82rem;color:var(--gold-soft);">เวลาต่อสไลด์ (วินาที):</label>
+              <input type="number" id="banner-interval-sec" min="1.5" max="30" step="0.5" value="3.5" style="width:76px;padding:6px 10px;border-radius:8px;background:var(--bg-surface);color:var(--text-main);border:1px solid var(--gold-border);" />
+              <button type="button" class="coupon-btn" id="banner-interval-save-btn">💾 ตั้งความเร็ว</button>
+              <button type="button" class="coupon-btn" id="banner-restore-defaults-btn">↺ คืนค่าแบนเนอร์เริ่มต้น</button>
+            </div>
+          </div>
+
+          <form id="admin-banner-form" class="checkout-form" style="margin-bottom: 16px;">
+            <input type="hidden" id="banner-edit-idx" value="" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="banner-image">URL รูปแบนเนอร์สไลด์ (URL หรืออัปโหลดรูป)</label>
+                <div class="admin-upload-inline">
+                  <input type="text" id="banner-image" required placeholder="assets/hero-banner.jpg" style="flex:1;min-width:150px;" />
+                  <label class="admin-upload-btn" title="อัปโหลดรูปแบนเนอร์สไลด์">
+                    <span>📤 อัปโหลด</span>
+                    <input type="file" id="banner-image-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="admin-del-img-btn" id="banner-image-clear" title="ลบรูปออก">🗑️ ลบ</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="banner-badge">ป้ายกำกับบนสไลด์ (Badge)</label>
+                <input type="text" id="banner-badge" placeholder="เช่น SEASON II • FEATURED" />
+              </div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <img id="banner-preview-img" src="assets/hero-banner.jpg" alt="ตัวอย่างแบนเนอร์สไลด์" style="max-height:110px;width:100%;object-fit:cover;border-radius:10px;border:1px solid var(--gold-border);" />
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="banner-title">หัวข้อแบนเนอร์</label>
+                <input type="text" id="banner-title" placeholder="เช่น สกิน Minecraft HD Roleplay" />
+              </div>
+              <div class="form-group">
+                <label for="banner-subtitle">คำโปรยย่อใต้หัวข้อ</label>
+                <input type="text" id="banner-subtitle" placeholder="เช่น รองรับทั้ง Java และ Bedrock Edition" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="banner-link">ลิงก์ปลายทางเมื่อคลิกสไลด์</label>
+                <input type="text" id="banner-link" placeholder="เช่น /products?cat=minecraft-skin หรือ /howto" />
+              </div>
+              <div class="form-group">
+                <label for="banner-cta">ข้อความบนปุ่มสไลด์ (CTA)</label>
+                <input type="text" id="banner-cta" placeholder="เช่น ดูร้านสกิน Minecraft →" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">+ เพิ่ม / บันทึกสไลด์แบนเนอร์</button>
+              <button type="button" class="btn btn-outline" id="banner-form-reset-btn">ล้างฟอร์ม / ยกเลิกแก้ไข</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ตัวอย่างภาพ</th><th>หัวข้อ &amp; คำโปรย</th><th>ลิงก์ปลายทาง</th><th>ลำดับ / จัดการ</th></tr></thead>
+              <tbody id="admin-banners-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Global Navbar Menu Editor (Synced across ALL storefront pages) -->
+        <div class="sec-card" style="margin-top: 18px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h4 style="margin-bottom:4px;">🧭 จัดการแถบเมนูบนสุดของเว็บไซต์ (Navbar Menu Editor — ซิงค์ทุกหน้า)</h4>
+              <p class="muted" style="font-size:0.84rem;">เพิ่ม แก้ไข ซ่อน/แสดง และเรียงลำดับเมนู 7 รายการหลัก (หน้าแรก, สินค้า, หมวดหมู่สินค้า, วิธีการใช้งาน, รีวิวร้าน, ทีมงาน, ลืมหมายเลขคำสั่งซื้อ?)</p>
+            </div>
+            <button type="button" class="coupon-btn" id="nav-restore-defaults-btn">↺ คืนค่าเมนู 7 รายการเริ่มต้น</button>
+          </div>
+          <form id="admin-nav-form" class="prod-add-form" style="padding:12px;">
+            <input type="hidden" id="nav-edit-id" value="" />
+            <input type="text" id="nav-item-label" placeholder="ชื่อเมนู (เช่น วิธีการใช้งาน) *" required />
+            <input type="text" id="nav-item-href" placeholder="ลิงก์ปลายทาง (เช่น /howto หรือ /#reviews) *" required />
+            <select id="nav-item-visible">
+              <option value="true">👁️ แสดงบนแถบเมนูทุกหน้า</option>
+              <option value="false">🙈 ซ่อนชั่วคราว</option>
+            </select>
+            <button type="submit" class="btn btn-primary">+ บันทึกเมนู</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชื่อเมนู</th><th>ลิงก์ปลายทาง</th><th>สถานะ</th><th>ลำดับ / จัดการ</th></tr></thead>
+              <tbody id="admin-nav-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- How-To Video Tutorials Tab -->
+      <div id="tab-howto" class="hidden">
+        <div class="sec-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h4 style="margin-bottom:4px;">🎬 จัดการวิดีโอวิธีการใช้งานร้านค้า (/howto)</h4>
+              <p class="muted" style="font-size:0.84rem;">เพิ่มหรือแก้ไขคลิปวิดีโอสอนวิธีใช้งานสำหรับลูกค้า (รองรับลิงก์ YouTube, Google Drive และไฟล์ .mp4 โดยตรง)</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="/howto" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:8px 14px;font-size:0.82rem;">🔗 เปิดดูหน้า /howto จริง</a>
+              <button type="button" class="coupon-btn" id="howto-restore-defaults-btn">↺ คืนค่าคลิปตัวอย่างเริ่มต้น</button>
+            </div>
+          </div>
+
+          <form id="admin-howto-form" class="checkout-form" style="margin-bottom: 18px;">
+            <input type="hidden" id="howto-edit-idx" value="" />
+            <div class="form-row">
+              <div class="form-group">
+                <label for="howto-id">รหัสคลิป (Slug ภาษาอังกฤษ — เว้นว่างเพื่อสร้างอัตโนมัติ)</label>
+                <input type="text" id="howto-id" placeholder="เช่น howto-order-skin" />
+              </div>
+              <div class="form-group">
+                <label for="howto-title">ชื่อวิดีโอวิธีการใช้งาน *</label>
+                <input type="text" id="howto-title" required placeholder="เช่น วิธีสั่งซื้อสินค้าและการรับไฟล์ทางอีเมล" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="howto-category">หมวดหมู่หัวข้อ</label>
+                <input type="text" id="howto-category" value="การสั่งซื้อสินค้า" placeholder="เช่น การสั่งซื้อสินค้า / การใช้งานสินค้า / ติดตาม &amp; สอบถาม" />
+              </div>
+              <div class="form-group">
+                <label for="howto-duration">ป้ายกำกับย่อย / ความยาวคลิป</label>
+                <input type="text" id="howto-duration" placeholder="เช่น 2:30 นาที หรือ คู่มือหลัก" />
+              </div>
+            </div>
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <label for="howto-url">ลิงก์วิดีโอ (YouTube, Google Drive หรือ Direct .mp4 URL) *</label>
+                <span class="status-pill st-pending" id="howto-source-badge" style="font-size:0.72rem;">รอใส่ลิงก์วิดีโอ</span>
+              </div>
+              <input type="url" id="howto-url" required placeholder="https://www.youtube.com/watch?v=... หรือ https://example.com/guide.mp4" />
+            </div>
+            <div id="howto-admin-preview" class="modal-video-box hidden" style="max-width:480px;"></div>
+            <div class="form-group">
+              <label for="howto-desc">คำอธิบายขั้นตอน / คำแนะนำใต้คลิป</label>
+              <textarea id="howto-desc" rows="3" placeholder="อธิบายขั้นตอนโดยย่อให้ลูกค้าทำตามได้ง่ายขึ้น..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">+ เพิ่ม / บันทึกวิดีโอวิธีการใช้งาน</button>
+              <button type="button" class="btn btn-outline" id="howto-form-reset-btn">ล้างฟอร์ม / ยกเลิกแก้ไข</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>วิดีโอ &amp; หัวข้อ</th><th>หมวด / รูปแบบไฟล์</th><th>คำอธิบายย่อ</th><th>ลำดับ / จัดการ</th></tr></thead>
+              <tbody id="admin-howto-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Media Library & Backgrounds Tab -->
+      <div id="tab-media" class="hidden">
+        <div class="sec-card" style="margin-bottom: 18px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+            <div>
+              <h4 style="margin-bottom:4px;">🌄 จัดการรูปพื้นหลังเว็บไซต์ &amp; โซนร้านค้า (Site &amp; Shop Backgrounds)</h4>
+              <p class="muted" style="font-size:0.84rem;">ตั้งค่า อัปโหลด หรือลบรูปพื้นหลังรวมทั้งเว็บไซต์และพื้นหลังโซนร้านสินค้าได้ทันที (แสดงทุกหน้า)</p>
+            </div>
+            <button type="button" class="admin-del-img-btn" id="bg-clear-all-btn">🗑️ ล้างพื้นหลังทั้งหมด</button>
+          </div>
+
+          <form id="admin-bg-form" class="checkout-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bg-page-image">รูปพื้นหลังรวมทั้งเว็บ (Page Wallpaper)</label>
+                <div class="admin-upload-inline">
+                  <input type="text" id="bg-page-image" placeholder="วางลิงก์รูป หรือกดอัปโหลดรูปด้านขวา" style="flex:1;min-width:160px;" />
+                  <label class="admin-upload-btn">
+                    <span>📤 อัปโหลด</span>
+                    <input type="file" id="bg-page-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="admin-del-img-btn" id="bg-page-clear">🗑️ ลบ</button>
+                </div>
+                <img id="bg-page-preview" class="hidden" alt="ตัวอย่างพื้นหลังเว็บ" style="margin-top:8px;max-height:90px;width:100%;object-fit:cover;border-radius:8px;border:1px solid var(--gold-border);" />
+              </div>
+
+              <div class="form-group">
+                <label for="bg-shop-image">รูปพื้นหลังโซนสินค้า (#shop Background)</label>
+                <div class="admin-upload-inline">
+                  <input type="text" id="bg-shop-image" placeholder="วางลิงก์รูป หรือกดอัปโหลดรูปด้านขวา" style="flex:1;min-width:160px;" />
+                  <label class="admin-upload-btn">
+                    <span>📤 อัปโหลด</span>
+                    <input type="file" id="bg-shop-file" accept="image/*" hidden />
+                  </label>
+                  <button type="button" class="admin-del-img-btn" id="bg-shop-clear">🗑️ ลบ</button>
+                </div>
+                <img id="bg-shop-preview" class="hidden" alt="ตัวอย่างพื้นหลังร้าน" style="margin-top:8px;max-height:90px;width:100%;object-fit:cover;border-radius:8px;border:1px solid var(--gold-border);" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bg-page-opacity">ความเข้มรูปพื้นหลังรวม: <strong id="bg-opacity-label" style="color:var(--gold-soft);">16%</strong></label>
+                <input type="range" id="bg-page-opacity" min="4" max="75" value="16" style="padding:0;" />
+              </div>
+              <div class="form-group">
+                <label for="bg-page-blur">ความเบลอพื้นหลัง: <strong id="bg-blur-label" style="color:var(--gold-soft);">0 px</strong></label>
+                <input type="range" id="bg-page-blur" min="0" max="16" value="0" style="padding:0;" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bg-hero-overlay">ความเข้มเงามืดทับพื้นหลัง Hero: <strong id="bg-hero-overlay-label" style="color:var(--gold-soft);">72%</strong></label>
+              <input type="range" id="bg-hero-overlay" min="15" max="95" value="72" style="padding:0;" />
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าพื้นหลัง</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="sec-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;">
+            <div>
+              <h4 style="margin-bottom:4px;">📸 คลังรูปภาพทั้งหมดของร้าน (อัปโหลด / ใช้งาน / ลบรูปถาวร)</h4>
+              <p class="muted" style="font-size:0.84rem;">อัปโหลดรูปภาพใหม่จากเครื่อง (บีบอัดอัตโนมัติคมชัดและซิงก์ขึ้น Firestore) แล้วเลือกนำไปใช้เป็นรูปสินค้า แบนเนอร์ หมวดหมู่ หรือพื้นหลังได้ทันที</p>
+            </div>
+            <div class="admin-upload-inline">
+              <select id="media-vault-cat" style="padding:8px 10px;border-radius:8px;background:var(--bg-surface);color:var(--text-main);border:1px solid var(--gold-border);font-size:0.82rem;">
+                <option value="product">หมวด: รูปสินค้า</option>
+                <option value="banner">หมวด: แบนเนอร์</option>
+                <option value="background">หมวด: พื้นหลัง</option>
+                <option value="category">หมวด: ปกหมวดหมู่</option>
+                <option value="general">หมวด: ทั่วไป</option>
+              </select>
+              <label class="btn btn-primary" style="cursor:pointer;padding:9px 14px;font-size:0.84rem;">
+                <span>📤 + อัปโหลดรูปใหม่เข้าคลัง</span>
+                <input type="file" id="media-vault-upload-file" accept="image/*" multiple hidden />
+              </label>
+            </div>
+          </div>
+
+          <div class="admin-media-grid" id="admin-media-grid"></div>
+        </div>
+      </div>
+
+      <!-- Background Music (BGM) Tab -->
+      <div id="tab-bgm" class="hidden">
+        <div class="sec-card" style="margin-bottom: 18px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+            <div>
+              <h4 style="margin-bottom:4px;">🎵 ตั้งค่าระบบเสียงเพลงพื้นหลังหน้าเว็บ (Background Music)</h4>
+              <p class="muted" style="font-size:0.84rem;">เล่นเพลงพื้นหลังบรรยากาศ Dark Fantasy บนทุกหน้าเว็บ พร้อมตัวควบคุมมุมขวาล่างให้ลูกค้าปรับเสียงหรือพักเสียงได้</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" id="admin-bgm-test-play" style="padding:8px 14px;font-size:0.84rem;">▶ ทดลองฟังเพลงหลัก</button>
+              <button type="button" class="btn btn-outline" id="admin-bgm-test-stop" style="padding:8px 14px;font-size:0.84rem;">⏹ หยุดทดลอง</button>
+            </div>
+          </div>
+
+          <form id="admin-bgm-settings-form" class="checkout-form" style="margin-bottom: 18px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bgm-enabled">สถานะระบบเพลงพื้นหลังบนหน้าเว็บ</label>
+                <select id="bgm-enabled">
+                  <option value="true">🎵 เปิดใช้งานแสดงตัวเล่นเพลงทุกหน้า</option>
+                  <option value="false">🔇 ปิดซ่อนระบบเพลงพื้นหลังทั้งเว็บ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="bgm-autoplay">การเริ่มเล่นเพลงอัตโนมัติ</label>
+                <select id="bgm-autoplay">
+                  <option value="true">เล่นอัตโนมัติทันทีเมื่อลูกค้าคลิก/แตะเข้าเว็บ</option>
+                  <option value="false">รอให้ลูกค้ากดปุ่ม ▶ เองเท่านั้น</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bgm-active-track">เพลงหลักเริ่มต้น (Active Soundtrack)</label>
+                <select id="bgm-active-track"></select>
+              </div>
+              <div class="form-group">
+                <label for="bgm-loop-mode">โหมดการเล่นวนซ้ำ (Endless Loop)</label>
+                <select id="bgm-loop-mode">
+                  <option value="single">🔁 วนซ้ำเพลงเดิมไม่รู้จบ (Endless Single Loop)</option>
+                  <option value="playlist">🔄 เล่นวนทุกเพลงใน Playlist ต่อเนื่องตลอด</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bgm-default-vol">ระดับเสียงเริ่มต้น: <strong id="bgm-vol-label" style="color:var(--gold-soft);">35%</strong></label>
+                <input type="range" id="bgm-default-vol" min="0" max="100" value="35" style="padding:0;" />
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">💾 บันทึกการตั้งค่าเพลงพื้นหลัง</button>
+              <button type="button" class="btn btn-outline" id="bgm-restore-defaults-btn">↺ คืนค่าเพลงสตูดิโอเริ่มต้น</button>
+            </div>
+          </form>
+
+          <hr style="border:0;border-top:1px solid var(--border-subtle);margin:16px 0;" />
+
+          <h5 style="margin-bottom: 10px; color: var(--gold-soft);">+ เพิ่มเพลงพื้นหลังใหม่ (ลิงก์ MP3 หรืออัปโหลดไฟล์เสียง)</h5>
+          <form id="admin-bgm-track-form" class="checkout-form" style="margin-bottom: 16px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bgm-track-title">ชื่อเพลงพื้นหลัง *</label>
+                <input type="text" id="bgm-track-title" required placeholder="เช่น Blood Moon Tavern BGM" />
+              </div>
+              <div class="form-group">
+                <label for="bgm-track-artist">ศิลปิน / คำอธิบายสั้น</label>
+                <input type="text" id="bgm-track-artist" placeholder="เช่น Another Tales Studio" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="bgm-track-url">URL ไฟล์เสียง (.mp3 / .ogg / .wav) หรืออัปโหลดไฟล์จากเครื่อง (สูงสุด 3.2 MB แบ่งเก็บใน Cloud อัตโนมัติ) *</label>
+              <div class="admin-upload-inline">
+                <input type="text" id="bgm-track-url" required placeholder="https://example.com/music.mp3 หรือ synth:crimson-nocturne หรือกดอัปโหลดไฟล์เสียง" style="flex:1;min-width:200px;" />
+                <label class="admin-upload-btn" title="อัปโหลดไฟล์เสียง MP3/OGG/WAV ขนาดสูงสุด 3.2 MB">
+                  <span>📤 อัปโหลดไฟล์เสียง</span>
+                  <input type="file" id="bgm-track-file" accept="audio/*" hidden />
+                </label>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">+ เพิ่มเพลงเข้า Playlist</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชื่อเพลงพื้นหลัง</th><th>แหล่งเสียง</th><th>สถานะ</th><th>จัดการ</th></tr></thead>
+              <tbody id="admin-bgm-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Product Pages Tab -->
+      <div id="tab-pages" class="hidden">
+        <div class="sec-card">
+          <h4 style="margin-bottom: 8px;">📄 สร้าง / แก้ไขหน้าสินค้าแยกเพิ่มเติม (/products?page=...)</h4>
+          <p class="muted" style="font-size: 0.84rem; margin-bottom: 14px;">สร้างหน้าสินค้าเฉพาะทางแยกเพิ่มเติม (เช่น หน้าสกินมายคราฟ, หน้าลิมิเต็ด, หน้าซีซันใหม่) พร้อมเลือกสินค้าหรือหมวดหมู่ที่จะแสดงและเปิดแสดงบนเมนูเว็บได้</p>
+
+          <form id="admin-page-form" class="checkout-form" style="margin-bottom: 18px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="page-slug">รหัส URL (Slug ภาษาอังกฤษ/ขีดกลาง)</label>
+                <input type="text" id="page-slug" required placeholder="เช่น skins-custom หรือ season-2" />
+              </div>
+              <div class="form-group">
+                <label for="page-title">ชื่อหน้าสินค้า (แสดงบนหัวหน้า &amp; เมนู)</label>
+                <input type="text" id="page-title" required placeholder="เช่น โซนสกินมายคราฟ" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="page-eyebrow">ป้ายหัวข้อ (Eyebrow)</label>
+                <input type="text" id="page-eyebrow" placeholder="เช่น SPECIAL SHOWCASE" value="CUSTOM SHOWCASE" />
+              </div>
+              <div class="form-group">
+                <label for="page-nav">แสดงลิงก์บนแถบเมนูหลัก</label>
+                <select id="page-nav">
+                  <option value="true">แสดงบนเมนูด้านบนของเว็บด้วย</option>
+                  <option value="false">แสดงเฉพาะในหน้ารวมสินค้า (/products)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="page-desc">คำอธิบายหน้า</label>
+              <input type="text" id="page-desc" placeholder="เช่น รวมสกินและแพ็กดิจิทัลคุณภาพสูงสำหรับเซิร์ฟเวอร์และคัตซีน" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="page-filter-mode">วิธีเลือกสินค้าเข้าหน้านี้</label>
+                <select id="page-filter-mode">
+                  <option value="manual">เลือกสินค้าทีละชิ้นเอง (ด้านล่าง)</option>
+                  <option value="category">ดึงสินค้าตามหมวดหมู่ / คอลเลกชันอัตโนมัติ</option>
+                </select>
+              </div>
+              <div class="form-group" id="page-cat-wrap" style="display:none;">
+                <label for="page-category-select">เลือกหมวดหมู่ / คอลเลกชัน</label>
+                <select id="page-category-select"></select>
+              </div>
+            </div>
+
+            <div class="form-group" id="page-manual-wrap">
+              <label>เลือกสินค้าที่จะแสดงในหน้านี้ (ติ๊กเลือกได้หลายชิ้น)</label>
+              <div id="page-products-checklist" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;padding:10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--gold-border);max-height:220px;overflow-y:auto;"></div>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">+ สร้าง / บันทึกหน้าสินค้าแยก</button>
+              <button type="button" class="btn btn-outline" id="page-reset-btn">ล้างฟอร์ม</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชื่อหน้า &amp; URL</th><th>โหมดแสดงสินค้า</th><th>จำนวนสินค้า</th><th>เมนู</th><th>จัดการ</th></tr></thead>
+              <tbody id="admin-pages-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Email Notification & System Status Checker Tab -->
+      <div id="tab-email" class="hidden">
+        <div class="sec-grid">
+          <div class="sec-card">
+            <h4 style="margin-bottom: 6px;">📧 ตั้งค่าระบบส่งอีเมลแจ้งเตือนส่งสินค้าอัตโนมัติ (Google Apps Script)</h4>
+            <p class="checkout-sub">เมื่อแอดมินกดส่งอีเมลแจ้งสถานะ ระบบจะส่ง HTML Email จริงจากบัญชี Google ไปถึงลูกค้าพร้อมบันทึกลงชีต <code>EmailNotifications</code></p>
+            <form id="email-gas-config-form" class="checkout-form" style="margin-bottom:16px;">
+              <div class="form-group">
+                <label for="email-gas-url">Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)</label>
+                <input type="url" id="email-gas-url" placeholder="https://script.google.com/macros/s/.../exec" />
+              </div>
+              <div class="db-actions-row">
+                <button type="submit" class="btn btn-primary">💾 บันทึก URL ส่งอีเมล &amp; ซิงค์</button>
+                <button type="button" class="btn btn-outline" id="open-compose-email-btn">✉️ ส่งอีเมลแจ้งเตือนทันที</button>
+              </div>
+            </form>
+
+            <h5 style="margin-bottom: 8px; color: var(--gold-soft);">📨 ประวัติการส่งอีเมลแจ้งเตือนล่าสุด</h5>
+            <div class="order-history-list" id="email-history-list" style="max-height:220px;">
+              <p class="muted">ยังไม่มีประวัติการส่งอีเมลในเซสชันนี้</p>
+            </div>
+          </div>
+
+          <div class="sec-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <h4>🔍 ระบบตรวจสอบสถานะทุกระบบ (Live Diagnostics)</h4>
+              <button type="button" class="coupon-btn" id="run-diagnostics-btn">▶ ตรวจสอบเดี๋ยวนี้</button>
+            </div>
+            <div class="order-history-list" id="system-diagnostics-list" style="max-height:360px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Edit History & Activity Tracker Tab -->
+      <div id="tab-history" class="hidden">
+        <div class="sec-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+            <div>
+              <h4 style="margin-bottom:4px;">🕒 ประวัติการแก้ไขเว็บไซต์และเวลาทำงานทั้งหมด (Edit History Tracker)</h4>
+              <p class="muted" style="font-size:0.84rem;">ติดตามว่าผู้ดูแลคนใด แก้ไขส่วนไหนของเว็บไซต์ เวลาใด และช่วงเวลาไหน (เช้า / บ่าย / เย็น / ดึก) พร้อมเปรียบเทียบรายละเอียดก่อน-หลัง</p>
+            </div>
+            <button type="button" class="btn btn-outline" id="hist-export-btn" style="padding:8px 14px;font-size:0.84rem;">📥 Export ประวัติการแก้ไข CSV</button>
+          </div>
+
+          <div class="kpi-grid" style="margin-top:0;margin-bottom:16px;">
+            <div class="kpi-card">
+              <div class="kpi-label">รายการแก้ไขทั้งหมดที่บันทึก</div>
+              <div class="kpi-val" id="hist-total-count">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">แก้ไขวันนี้</div>
+              <div class="kpi-val" id="hist-today-count">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">ผู้ดูแลที่มีส่วนร่วมแก้ไข</div>
+              <div class="kpi-val" id="hist-actors-count">0</div>
+            </div>
+          </div>
+
+          <div class="history-filter-bar">
+            <input type="text" id="hist-search-input" placeholder="🔍 ค้นหาชื่อรายการ / รายละเอียด..." />
+            <select id="hist-actor-filter">
+              <option value="all">👤 ผู้แก้ไขทั้งหมด</option>
+            </select>
+            <select id="hist-section-filter">
+              <option value="all">🗂️ หมวดที่แก้ไขทั้งหมด</option>
+            </select>
+            <select id="hist-timeslot-filter">
+              <option value="all">🕐 ช่วงเวลาทั้งหมด</option>
+              <option value="เช้า">🌅 เช้า (05:00–11:59)</option>
+              <option value="บ่าย">☀️ บ่าย (12:00–16:59)</option>
+              <option value="เย็น">🌇 เย็น (17:00–20:59)</option>
+              <option value="ดึก">🌙 ดึก (21:00–04:59)</option>
+            </select>
+            <input type="date" id="hist-date-from" title="ตั้งแต่วันที่" />
+            <input type="date" id="hist-date-to" title="ถึงวันที่" />
+          </div>
+
+          <div class="table-wrap" style="max-height:520px;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>วัน-เวลาที่แก้ไข</th>
+                  <th>ช่วงเวลา</th>
+                  <th>ผู้แก้ไข</th>
+                  <th>หมวด / รายการ</th>
+                  <th>รายละเอียด &amp; เปลี่ยนแปลง</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="admin-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Tab -->
+      <div id="tab-security" class="hidden">
+        <div class="sec-grid">
+          <div class="sec-card">
+            <h4>มาตรการป้องกันการโดนแฮ็กข้อมูล</h4>
+            <ul class="sec-list">
+              <li><span class="sec-ok">✓</span><span><strong>Zero Hardcoded Secrets:</strong> ไม่ฝังรหัสผ่านแอดมินไว้ในไฟล์ JS หน้าเว็บ</span></li>
+              <li><span class="sec-ok">✓</span><span><strong>Salted SHA-256:</strong> เข้ารหัสรหัสผ่านใน <code>ScriptProperties</code> ฝั่ง Google</span></li>
+              <li><span class="sec-ok">✓</span><span><strong>HMAC-SHA256 Token:</strong> ยืนยันตัวตนทุกคำสั่งแอดมิน และหมดอายุอัตโนมัติใน 2 ชม. (เก็บใน <code>sessionStorage</code>)</span></li>
+              <li><span class="sec-ok">✓</span><span><strong>Brute-Force Lockout:</strong> ใส่รหัสผิด 5 ครั้ง ล็อกระบบ 15 นาทีทันที</span></li>
+              <li><span class="sec-ok">✓</span><span><strong>XSS &amp; Formula Injection:</strong> Escape HTML ก่อนแสดงผล และกรองอักขระสูตร <code>= + - @</code> ก่อนลง Sheet</span></li>
+            </ul>
+          </div>
+          <div class="sec-card">
+            <h4>บันทึกความปลอดภัยล่าสุด (Audit Logs)</h4>
+            <div class="order-history-list" id="admin-audit-list" style="margin-top: 12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slip Review Modal -->
+  <div class="modal-backdrop hidden" id="slip-modal" role="dialog" aria-modal="true" aria-labelledby="slip-modal-title">
+    <div class="modal-card checkout-card">
+      <button class="modal-close" id="slip-close-btn" aria-label="ปิดหน้าต่าง">✕</button>
+      <h3 id="slip-modal-title" style="margin-bottom: 6px;">ตรวจสอบสลิปโอนเงิน</h3>
+      <p class="checkout-sub" id="slip-modal-info"></p>
+      <div style="text-align: center; margin-bottom: 16px; background: var(--bg-surface); padding: 12px; border-radius: 10px; border: 1px solid var(--gold-border);">
+        <img id="slip-modal-img" alt="สลิปโอนเงิน" style="max-width: 100%; max-height: 300px; border-radius: 8px;" />
+      </div>
+      <div class="db-actions-row">
+        <button type="button" class="btn btn-primary" id="slip-approve-btn">✅ ยืนยันสลิปถูกต้อง</button>
+        <button type="button" class="btn btn-outline" id="slip-reject-btn" style="border-color: #ff4d63; color: #ff6b7d;">❌ ปฏิเสธสลิป</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Delivery Notification Modal -->
+  <div class="modal-backdrop hidden" id="email-notify-modal" role="dialog" aria-modal="true" aria-labelledby="email-notify-title">
+    <div class="modal-card checkout-card">
+      <button class="modal-close" id="email-notify-close-btn" aria-label="ปิดหน้าต่าง">✕</button>
+      <span class="section-eyebrow">DELIVERY EMAIL NOTIFICATION</span>
+      <h3 id="email-notify-title" style="margin-bottom: 6px;">ส่งอีเมลแจ้งเตือนสถานะสินค้า / การจัดส่ง</h3>
+      <p class="checkout-sub" id="email-notify-mode-hint">แจ้งสถานะออเดอร์ รหัสพัสดุ หรือลิงก์รับไฟล์สกินถึงอีเมลลูกค้า</p>
+
+      <form id="email-notify-form" class="checkout-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="notify-order-id">รหัสคำสั่งซื้อ / อ้างอิง</label>
+            <input type="text" id="notify-order-id" required placeholder="#AT-1001 หรือชื่อสินค้า" />
+          </div>
+          <div class="form-group">
+            <label for="notify-status">สถานะการจัดส่ง</label>
+            <select id="notify-status">
+              <option value="สินค้าส่งแล้ว">✅ สินค้าส่งแล้ว</option>
+              <option value="กำลังดำเนินการ">🔵 กำลังดำเนินการ</option>
+              <option value="กำลังจัดส่ง">🚚 เตรียมจัดส่ง / กำลังแพ็ก</option>
+              <option value="รอดำเนินการ">🟡 ยังไม่ส่ง / รอดำเนินการ</option>
+              <option value="สำเร็จ">✦ สำเร็จ / ส่งมอบครบถ้วน</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="notify-to-email">อีเมลลูกค้าผู้รับ (จำเป็น)</label>
+            <input type="email" id="notify-to-email" required placeholder="customer@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="notify-customer-name">ชื่อลูกค้า / IGN</label>
+            <input type="text" id="notify-customer-name" placeholder="ชื่อลูกค้า" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="notify-tracking">รหัสพัสดุ หรือ ลิงก์ดาวน์โหลดไฟล์สินค้า</label>
+          <input type="text" id="notify-tracking" placeholder="เช่น TH1234567890 หรือ https://drive.google.com/..." />
+        </div>
+        <div class="form-group">
+          <label for="notify-note">พารากราฟข้อความถึงลูกค้า</label>
+          <textarea id="notify-note" rows="3" placeholder="เช่น ทางร้านได้จัดส่งไฟล์สกิน/พัสดุให้เรียบร้อยแล้ว สามารถดาวน์โหลดและตรวจสอบได้ที่ลิงก์ด้านบนครับ"></textarea>
+        </div>
+        <div class="db-actions-row">
+          <button type="submit" class="btn btn-primary" id="notify-send-btn">📧 ส่งอีเมลแจ้งเตือนทันที</button>
+          <a href="#" class="btn btn-outline" id="notify-mailto-fallback" style="text-align:center;">📨 เปิดแอป Mail/Gmail สำรอง</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+  <script src="store-layout.js?v=20261203c"></script>
+  <script src="media-config.js?v=20261203c"></script>
+  <script type="module" src="firebase-client.js?v=20261203c"></script>
+  <script src="admin.js?v=20261203c"></script>
+</body>
+</html>

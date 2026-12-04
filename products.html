@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สินค้าทั้งหมด — ANOTHER TALES Official Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261203c" />
+</head>
+<body>
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36" fill="none">
+            <circle cx="24" cy="24" r="22" fill="#9E1B2A" stroke="#D4AF37" stroke-width="1.5"/>
+            <path d="M27.5 11.5C20.6 12.2 15.5 18 15.5 25C15.5 32.5 21.5 38.5 29 38.5C32.2 38.5 35.1 37.3 37.4 35.4C33.4 36.8 28.7 35.7 25.7 32.4C22.4 28.8 22.3 23.2 25.4 19.4C27.2 17.2 29.8 16 32.5 15.8C31 13.3 29.4 12 27.5 11.5Z" fill="#D4AF37"/>
+            <circle cx="32" cy="24" r="2.2" fill="#FFF3D1"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">ANOTHER TALES</span>
+          <span class="brand-sub">OFFICIAL STUDIO STORE</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="เมนูหลัก">
+        <a href="/">หน้าแรก</a>
+        <a href="/products" class="active">สินค้า</a>
+        <a href="/categories">หมวดหมู่สินค้า</a>
+        <a href="/howto">วิธีการใช้งาน</a>
+        <a href="/#reviews">รีวิวร้าน</a>
+        <a href="/team">ทีมงาน</a>
+        <a href="/recover">ลืมหมายเลขคำสั่งซื้อ?</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="search-toggle-btn" aria-label="ค้นหาสินค้า" title="ค้นหาสินค้า">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="M20 20L16.65 16.65" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="cart-btn" id="cart-open-btn" aria-label="เปิดตะกร้าสินค้า">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 7h12l-1 13H7L6 7z"/>
+            <path d="M9 7V5a3 3 0 0 1 6 0v2"/>
+          </svg>
+          <span>ตะกร้า</span>
+          <span class="cart-badge" id="cart-badge">0</span>
+        </button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="เมนูมือถือ">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="/">หน้าแรก</a>
+      <a href="/products">สินค้า</a>
+      <a href="/categories">หมวดหมู่สินค้า</a>
+      <a href="/howto">วิธีการใช้งาน</a>
+      <a href="/#reviews">รีวิวร้าน</a>
+      <a href="/team">ทีมงาน</a>
+      <a href="/recover">ลืมหมายเลขคำสั่งซื้อ?</a>
+    </div>
+  </header>
+
+  <main class="section shop-section" id="shop" style="min-height: 75vh;">
+    <div class="container">
+      <!-- Smoslock-style Sub-Store Breadcrumb & Category Banner -->
+      <div class="store-breadcrumb-bar hidden" id="store-breadcrumb-bar">
+        <a href="/categories" class="store-back-btn">← กลับหน้ารวมร้านค้าทั้งหมด</a>
+        <span class="store-breadcrumb-trail" id="store-breadcrumb-trail">หมวดหมู่สินค้า › ทั้งหมด</span>
+      </div>
+
+      <div class="section-header" id="custom-page-header">
+        <span class="section-eyebrow" id="page-eyebrow">OFFICIAL MERCHANDISE &amp; DIGITAL</span>
+        <h1 class="section-title" id="page-title">สินค้าทั้งหมด</h1>
+        <p class="section-sub" id="page-desc">เลือกชมสกิน Minecraft, อิโมจิ, ฟิกเกอร์ และภาพวาดลิขสิทธิ์แท้จากจักรวาล Another Tales</p>
+      </div>
+
+      <div id="category-banner-wrap" class="hidden"></div>
+
+      <!-- Separate Product Pages Switcher -->
+      <div id="custom-pages-bar" class="hidden" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px;"></div>
+
+      <!-- Filter & Search Bar -->
+      <div class="shop-controls">
+        <div class="filter-tabs" role="tablist" aria-label="หมวดหมู่สินค้า">
+          <button class="filter-tab active" data-category="all" role="tab" aria-selected="true">ทั้งหมด</button>
+          <button class="filter-tab" data-category="another-company" role="tab">Another Company</button>
+          <button class="filter-tab" data-category="guildgate" role="tab">GuildGate</button>
+          <button class="filter-tab" data-category="minecraft-skin" role="tab">สกิน Minecraft</button>
+          <button class="filter-tab" data-category="emoji" role="tab">อิโมจิ</button>
+          <button class="filter-tab" data-category="figure" role="tab">ฟิกเกอร์</button>
+          <button class="filter-tab" data-category="artwork" role="tab">ภาพวาด</button>
+          <button class="filter-tab" data-category="wishlist" role="tab">♥ ที่ชอบ</button>
+        </div>
+
+        <div class="shop-tools">
+          <div class="search-box" id="search-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20L16.65 16.65" stroke-linecap="round"/>
+            </svg>
+            <input type="text" id="search-input" placeholder="ค้นหาสินค้า, บทที่, ชื่อ..." aria-label="ค้นหาสินค้า" />
+          </div>
+          <select id="sort-select" class="sort-select" aria-label="เรียงลำดับสินค้า">
+            <option value="featured">ค่าเริ่มต้น (แนะนำ)</option>
+            <option value="price-asc">ราคา: ต่ำ → สูง</option>
+            <option value="price-desc">ราคา: สูง → ต่ำ</option>
+            <option value="name-asc">ชื่อ: ก-ฮ / A-Z</option>
+            <option value="name-desc">ชื่อ: ฮ-ก / Z-A</option>
+            <option value="newest">มาใหม่ล่าสุด</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="product-grid"></div>
+
+      <div class="empty-state hidden" id="empty-state">
+        <p>ไม่พบสินค้าที่ตรงกับเงื่อนไขของคุณ</p>
+        <button class="btn btn-outline" id="reset-filters-btn" type="button">ล้างตัวกรองทั้งหมด</button>
+      </div>
+
+      <div id="cms-about-box" class="story-card hidden" style="margin-top: 28px;">
+        <span class="section-eyebrow" id="cms-about-badge-el">STUDIO STORY &amp; DELIVERY</span>
+        <h3 id="cms-about-title-el">เกี่ยวกับร้าน Another Tales</h3>
+        <p class="story-paragraph" id="cms-about-paragraph-el"></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p id="secret-admin-trigger">© 2026 Another Tales Store — <a href="/">หน้าแรก</a> • <a href="/categories">หมวดหมู่สินค้า</a> • <a href="/howto">วิธีการใช้งาน</a> • <a href="/team">ทีมงาน</a> • <a href="/recover">ลืมหมายเลขคำสั่งซื้อ</a> • <a href="https://discord.gg/xdbUvJxaX" target="_blank" rel="noopener noreferrer">Discord ติดต่อร้าน</a> • <a href="https://web.facebook.com/profile.php?id=61550865576054" target="_blank" rel="noopener noreferrer">ผู้พัฒนาเว็บ (Facebook)</a></p>
+    </div>
+  </footer>
+
+  <!-- Product Detail Modal -->
+  <div class="modal-backdrop hidden" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close-btn" aria-label="ปิดหน้าต่าง">✕</button>
+      <div class="modal-grid">
+        <div class="modal-visual" id="modal-visual"></div>
+        <div class="modal-info">
+          <span class="modal-collection" id="modal-collection"></span>
+          <h3 id="modal-title"></h3>
+          <div class="modal-price-row">
+            <div class="modal-price" id="modal-price"></div>
+            <div class="stock-pill" id="modal-stock-pill"></div>
+          </div>
+          <p class="modal-desc" id="modal-desc"></p>
+          <div class="modal-creator-meta hidden" id="modal-creator-wrap">
+            <span>✦ ผู้สร้าง / โปรไฟล์: <strong id="modal-creator-line"></strong></span>
+          </div>
+
+          <div class="modal-variants" id="modal-variants-wrap">
+            <label>ตัวเลือก / ไซส์:</label>
+            <div class="variant-pills" id="modal-variants"></div>
+          </div>
+
+          <div class="modal-qty-row">
+            <label>จำนวนที่ต้องการสั่งซื้อ:</label>
+            <div class="qty-stepper">
+              <button type="button" id="modal-qty-minus">−</button>
+              <span id="modal-qty-val">1</span>
+              <button type="button" id="modal-qty-plus">+</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="modal-delivery-email">อีเมลสำหรับรับสินค้า / แจ้งสถานะ (ไม่บังคับหากใส่ในตะกร้า)</label>
+            <input type="email" id="modal-delivery-email" placeholder="username@example.com" />
+          </div>
+
+          <div class="db-actions-row">
+            <button class="btn btn-primary" id="modal-instant-btn" type="button">ดำเนินการสั่งซื้อทันที</button>
+            <button class="btn btn-outline" id="modal-add-btn" type="button">+ เพิ่มลงตะกร้า</button>
+            <a class="btn btn-outline hidden" id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer">↗ ดูรายละเอียดเพิ่มเติม</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop hidden" id="cart-backdrop"></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="ตะกร้าสินค้า">
+    <div class="cart-header">
+      <h3>ตะกร้าสินค้า</h3>
+      <button class="modal-close" id="cart-close-btn" aria-label="ปิดตะกร้า">✕</button>
+    </div>
+
+    <div class="shipping-meter">
+      <p id="shipping-text">✦ จัดส่งสินค้าและรหัสรับของผ่านทางอีเมลฟรี 24 ชม.</p>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="cart-footer">
+      <div class="coupon-row">
+        <input type="text" id="coupon-input" placeholder="โค้ดส่วนลด (เช่น ANOTHER10)" aria-label="โค้ดส่วนลด" />
+        <button type="button" class="coupon-btn" id="apply-coupon-btn">ใช้โค้ด</button>
+      </div>
+      <div class="cart-row">
+        <span>ยอดรวมสินค้า</span>
+        <strong id="cart-subtotal">฿0</strong>
+      </div>
+      <div class="cart-row muted hidden" id="cart-discount-row">
+        <span>ส่วนลด (<span id="cart-coupon-label"></span>)</span>
+        <span id="cart-discount" style="color: #6ee7a0;">-฿0</span>
+      </div>
+      <div class="cart-row muted">
+        <span>การจัดส่ง</span>
+        <span id="cart-shipping">ทางอีเมล (ฟรี)</span>
+      </div>
+      <div class="cart-row total">
+        <span>ยอดสุทธิ</span>
+        <strong id="cart-total">฿0</strong>
+      </div>
+      <button class="btn btn-primary full-width" id="checkout-open-btn" type="button">
+        ดำเนินการสั่งซื้อ (ระบบชำระเงินปิดชั่วคราว)
+      </button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div class="modal-backdrop hidden" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="modal-card checkout-card">
+      <button class="modal-close" id="checkout-close-btn" aria-label="ปิดหน้าต่างชำระเงิน">✕</button>
+
+      <div id="checkout-form-view">
+        <h3 id="checkout-title">ยืนยันการสั่งซื้อ</h3>
+        <div id="payment-paused-banner" class="slip-warning" style="margin: 10px 0 14px; text-align: left; line-height: 1.6;">
+          <strong>⏸️ ระบบชำระเงินออนไลน์หยุดให้บริการชั่วคราว</strong><br />
+          <span>ขณะนี้ร้านปิดรับชำระเงินผ่านหน้าเว็บชั่วคราว หากต้องการสั่งซื้อหรือสอบถามข้อมูลสินค้า กรุณาติดต่อทีมงานผ่าน Discord</span><br />
+          <a href="https://discord.gg/xdbUvJxaX" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="margin-top: 8px; display: inline-flex; padding: 6px 12px; font-size: 0.82rem;">💬 ติดต่อสั่งซื้อทาง Discord</a>
+        </div>
+        <p class="checkout-sub">กรอกอีเมลสำหรับรับสินค้าเท่านั้น</p>
+
+        <form id="checkout-form" class="checkout-form">
+          <div class="form-group">
+            <label for="cust-email">อีเมลสำหรับรับสินค้า (สำคัญ)</label>
+            <input type="email" id="cust-email" required placeholder="name@example.com" />
+          </div>
+          <div class="checkout-summary">
+            <span>ยอดที่ต้องชำระทั้งหมด</span>
+            <strong id="checkout-final-total">฿0</strong>
+          </div>
+          <button type="submit" class="btn btn-primary full-width" id="checkout-submit-btn" disabled style="opacity: 0.55; cursor: not-allowed;">⏸️ ระบบชำระเงินปิดให้บริการชั่วคราว</button>
+        </form>
+      </div>
+
+      <div id="checkout-success-view" class="checkout-success hidden">
+        <div class="success-icon">✦</div>
+        <h3>สั่งซื้อสำเร็จ!</h3>
+        <p>หมายเลขคำสั่งซื้อของคุณคือ <strong id="order-id-text">#AT-0000</strong></p>
+        <button class="btn btn-primary" id="success-done-btn" type="button">กลับสู่หน้าร้าน</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="store-layout.js?v=20261203c"></script>
+  <script src="media-config.js?v=20261203c"></script>
+  <script type="module" src="firebase-client.js?v=20261203c"></script>
+  <script src="app.js?v=20261203c"></script>
+  <script src="secret-admin.js?v=20261203c"></script>
+</body>
+</html>
